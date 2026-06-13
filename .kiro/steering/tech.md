@@ -8,6 +8,8 @@
   a mismatch breaks the build with a cryptic `Missing field negated` error.
 - **Python 3** scanners, spawned as subprocesses by Node. Only stdlib + `requests`.
 - **OSV.dev** API for dependency vulnerabilities (free, no API key).
+- **React Three Fiber** (`@react-three/fiber`, `@react-three/drei`, `three`) for
+  the 3D health tree. Client-only — loaded via `next/dynamic` `ssr:false`.
 
 ## Node ↔ Python contract
 - Node spawns `scanners/main.py --type <url|repo> --target <target>` from the
@@ -47,7 +49,13 @@ npm run build    # production build / typecheck gate
 - Each `Finding` carries `category` ∈ {headers, dependencies, xss, transport}
   and `severity`. New checks must set both.
 - UI colors come ONLY from `globals.css` `@theme` tokens (charcoal/forest/muted
-  severity). No neon, no inline bright hex.
+  severity). No neon, no inline bright hex. The 3D tree mirrors these tokens as
+  constants in `lib/treeHealth.ts`.
+- 3D health tree: all appearance is a function of `score` via
+  `lib/treeHealth.ts::treeParamsForScore`. The skeleton is seeded & health-
+  independent (`lib/treeGeometry.ts` + `lib/seed.ts`). To screenshot/verify in
+  headless Chrome: `--headless=new --enable-unsafe-swiftshader` (plain
+  `--headless` yields no WebGL context).
 - Scanners must never raise to stdout — network/parse failures become `warnings`
   so a report is always produced.
 

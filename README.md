@@ -1,0 +1,61 @@
+# Silent Coder — Lightweight Vulnerability Scanner
+
+Paste a **URL** or a **GitHub repository link** and get a clean, risk-classified
+security report. Built for the "Silent Coder" aesthetic: deep charcoal, subtle
+forest-green, Bento-grid layout — no neon.
+
+The score card features a **3D "health tree"** (React Three Fiber): it grows
+lush, green, and blooming when a target scores well, and turns sparse, withered,
+and bare when it scores poorly — a living, at-a-glance health gauge that
+transitions smoothly with the score.
+
+## What it checks
+
+**For a URL**
+- Security headers: CSP, HSTS (+ strength), X-Frame-Options, X-Content-Type-Options,
+  Referrer-Policy, Permissions-Policy
+- Transport: HTTP-vs-HTTPS
+- Cookies: Secure / HttpOnly / SameSite flags
+- Basic reflected-XSS probe on query parameters (heuristic, non-destructive)
+
+**For a GitHub repo**
+- Parses `package.json` (npm) and `requirements.txt` (PyPI)
+- Looks up dependencies against [OSV.dev](https://osv.dev) for known vulnerabilities
+- Flags unpinned versions
+
+Each scan produces an overall **safety score (0–100)** and **letter grade (A–F)**.
+
+## Stack
+Next.js 15 (App Router) + React 19 + TypeScript + Tailwind v4, with Python 3
+scanner scripts spawned by the API route. No API keys required.
+
+## Quick start
+
+```bash
+# 1. Python scanners
+python3 -m venv scanners/.venv
+scanners/.venv/bin/pip install -r scanners/requirements.txt
+
+# 2. Web app
+npm install
+npm run dev      # open http://localhost:3000
+```
+
+Optional: export `GITHUB_TOKEN` to raise GitHub API rate limits for repo scans.
+
+## Run a scanner directly
+
+```bash
+scanners/.venv/bin/python scanners/main.py --type url  --target https://example.com
+scanners/.venv/bin/python scanners/main.py --type repo --target https://github.com/lodash/lodash
+```
+
+Each prints a single JSON document (the `ScannerOutput` contract in `lib/types.ts`).
+
+## Project layout & internals
+See [`CLAUDE.md`](./CLAUDE.md) for an architecture overview and
+[`.kiro/steering/`](./.kiro/steering/) for product / tech / structure steering docs.
+
+## Safety
+All probes are read-only, non-destructive, GET-only, single-host, and rate-limited.
+Scan only targets you own or are authorized to test.

@@ -1,5 +1,18 @@
+"use client";
+
+import dynamic from "next/dynamic";
+
 import type { RiskScore, Severity } from "@/lib/types";
 import { SEVERITY_ORDER } from "@/lib/types";
+import { TreeFallback } from "./tree/TreeFallback";
+import { TreeErrorBoundary } from "./tree/TreeErrorBoundary";
+
+// R3F is client-only; load the 3D tree without SSR, falling back to the
+// static grade box while it hydrates or if WebGL is unavailable.
+const HealthTree = dynamic(() => import("./tree/HealthTree"), {
+  ssr: false,
+  loading: () => null,
+});
 
 const GRADE_COLOR: Record<string, string> = {
   A: "var(--color-sev-low)",
@@ -40,9 +53,9 @@ export function RiskScoreCard({ risk, target, scannedAt }: RiskScoreCardProps) {
           </p>
         </div>
 
-        <div className="flex items-center gap-5">
-          <div
-            className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl text-4xl font-bold"
+        <div className="flex items-center gap-4">
+          <span
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg text-2xl font-bold"
             style={{
               color: gradeColor,
               backgroundColor: `color-mix(in srgb, ${gradeColor} 12%, transparent)`,
@@ -50,7 +63,7 @@ export function RiskScoreCard({ risk, target, scannedAt }: RiskScoreCardProps) {
             }}
           >
             {risk.grade}
-          </div>
+          </span>
           <div>
             <p className="text-3xl font-semibold text-[var(--color-text)]">
               {risk.score}
@@ -61,7 +74,14 @@ export function RiskScoreCard({ risk, target, scannedAt }: RiskScoreCardProps) {
         </div>
       </div>
 
-      <div className="mt-6 flex flex-wrap gap-3">
+      {/* The health tree — lush & blooming at high scores, bare & withered at low. */}
+      <div className="mt-4 h-52 w-full sm:h-64" aria-hidden>
+        <TreeErrorBoundary fallback={<TreeFallback grade={risk.grade} />}>
+          <HealthTree score={risk.score} target={target} />
+        </TreeErrorBoundary>
+      </div>
+
+      <div className="mt-4 flex flex-wrap gap-3">
         {SEVERITY_ORDER.map((sev) => (
           <div
             key={sev}

@@ -3,6 +3,7 @@
 ```
 dv/
 ├── plan.md                      # full implementation plan (source of truth for intent)
+├── tree_plan.md                 # 3D health-tree feature plan
 ├── README.md                    # human-facing setup & usage
 ├── CLAUDE.md                    # agent context file — read this first in a new terminal
 ├── .kiro/steering/              # steering files (this directory)
@@ -24,16 +25,29 @@ dv/
 ├── components/                  # presentational React (client where needed)
 │   ├── ScanInput.tsx            # single input + Scan button (client)
 │   ├── BentoGrid.tsx            # lays out RiskScoreCard + CategoryCards + warnings
-│   ├── RiskScoreCard.tsx        # hero: grade, score, severity counts
+│   ├── RiskScoreCard.tsx        # hero: grade, score, severity counts + 3D health tree (client)
 │   ├── CategoryCard.tsx         # one panel per category, lists findings
 │   ├── FindingRow.tsx           # a single finding (title, desc, fix, evidence, ref)
-│   └── SeverityBadge.tsx        # muted severity pill
+│   ├── SeverityBadge.tsx        # muted severity pill
+│   └── tree/                    # 3D "health tree" (React Three Fiber, client-only)
+│       ├── HealthTree.tsx       # <Canvas> orchestrator; lerps params→score each frame (default export)
+│       ├── TreeScene (in HealthTree) # lighting + group; per-frame param animation
+│       ├── TreeMesh.tsx         # instanced trunk/branch cylinders; bark color + sway/droop
+│       ├── Foliage.tsx          # instanced leaves; grow/shed + recolor by leafDensity/leafColor
+│       ├── Blooms.tsx           # instanced blush blossoms; count = bloomCount (high scores)
+│       ├── Particles.tsx        # falling withered flecks (low) / floating motes (high)
+│       ├── TreeFallback.tsx     # static grade box when WebGL unavailable
+│       ├── TreeErrorBoundary.tsx# catches WebGL errors → shows fallback
+│       └── treeShared.ts        # AnimatedParams, damp(), bendPoint() helpers
 │
-├── lib/                         # Node-side logic (no React)
+├── lib/                         # Node-side logic + tree math (no React)
 │   ├── types.ts                 # Finding/ScannerOutput/ScanResult/Severity/Category + labels
 │   ├── detectTarget.ts          # classify input as url vs github repo; owns TargetType
 │   ├── riskScore.ts             # computeRisk() + sortBySeverity()
-│   └── scanRunner.ts            # spawn python subprocess, timeout, parse JSON
+│   ├── scanRunner.ts            # spawn python subprocess, timeout, parse JSON
+│   ├── seed.ts                  # hashStringToSeed + mulberry32 (deterministic tree seeding)
+│   ├── treeHealth.ts            # treeParamsForScore(score) → TreeParams (single source of truth)
+│   └── treeGeometry.ts          # buildTreeGeometry(target): seeded, health-independent skeleton
 │
 └── scanners/                    # Python scanning logic (stdlib + requests)
     ├── requirements.txt         # requests
@@ -54,3 +68,8 @@ dv/
 - Adding a check = new finding(s) in a `scanners/*.py` module with a `category`
   and `severity`; the UI picks it up automatically via category filtering in
   `BentoGrid.tsx` (add the category to `URL_CATEGORIES`/`REPO_CATEGORIES` if new).
+- **3D health tree**: `lib/treeHealth.ts` is the single source of truth — every
+  visual is a function of `score`, so tweak appearance there, not in components.
+  The skeleton (`lib/treeGeometry.ts`) is health-independent and seeded by target
+  (`lib/seed.ts`) so the same target always grows the same silhouette. R3F is
+  client-only: `HealthTree` is imported via `next/dynamic` with `ssr:false`.

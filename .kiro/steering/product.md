@@ -22,6 +22,9 @@ repo they own — defensive, educational tooling.
   public GitHub repo, look up dependencies against **OSV.dev**, flag known vulns
   and unpinned versions.
 - **Risk classification**: weighted severity score → 0–100 + letter grade A–F.
+- **3D health tree**: a procedural tree in the score card that is lush, green,
+  and blooming at high scores and sparse, withered, and bare at low scores —
+  transitioning gradually with the score. Emotional, at-a-glance health signal.
 
 ## Out of scope (for now)
 - Authenticated scans, crawling/spidering, lockfile transitive resolution,
@@ -35,6 +38,9 @@ authorized to test.
 ## Global UI/UX mandate — "Silent Coder" aesthetic
 - Deep **charcoal** backgrounds, subtle **forest-green** highlights.
 - Clean, modern **Bento-grid** layout.
-- **No neon, no hyper-bright colors.** Severity colors are muted.
+- **No neon, no hyper-bright colors.** Severity colors are muted. The 3D tree
+  obeys this too: muted forest greens, soft blush blooms (not hot pink),
+  withered browns from the severity palette.
 - Palette is defined once in `app/globals.css` (`@theme` tokens). Always use
-  those CSS variables — never hardcode bright hex values.
+  those CSS variables — never hardcode bright hex values. `lib/treeHealth.ts`
+  mirrors these tokens as constants (kept in sync with a comment pointer).
