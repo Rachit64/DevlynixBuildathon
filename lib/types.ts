@@ -10,7 +10,7 @@
 
 export type Severity = "critical" | "high" | "medium" | "low" | "info";
 
-export type Category = "headers" | "dependencies" | "xss" | "transport";
+export type Category = "headers" | "dependencies" | "xss" | "transport" | "tls";
 
 export interface Finding {
   /** Stable identifier for the check, e.g. "header.csp.missing". */
@@ -68,4 +68,5 @@ export const CATEGORY_LABELS: Record<Category, string> = {
   dependencies: "Dependencies",
   xss: "XSS Surface",
   transport: "Transport & Cookies",
+  tls: "TLS Certificate",
 };

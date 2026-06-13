@@ -21,7 +21,7 @@ contract defined in lib/types.ts:
 A Finding is:
 
     {
-      "id": str, "category": "headers"|"dependencies"|"xss"|"transport",
+      "id": str, "category": "headers"|"dependencies"|"xss"|"transport"|"tls",
       "severity": "critical"|"high"|"medium"|"low"|"info",
       "title": str, "description": str,
       "recommendation": str?, "evidence": str?, "reference": str?
@@ -41,6 +41,7 @@ import traceback
 
 from header_scanner import scan_headers_and_transport
 from xss_scanner import scan_xss
+from tls_scanner import scan_tls
 from dep_scanner import scan_repo
 
 
@@ -63,6 +64,11 @@ def run(target_type: str, target: str) -> dict:
         findings.extend(x_findings)
         warnings.extend(x_warnings)
         meta.update(x_meta)
+
+        t_findings, t_warnings, t_meta = scan_tls(target)
+        findings.extend(t_findings)
+        warnings.extend(t_warnings)
+        meta.update(t_meta)
 
     elif target_type == "repo":
         r_findings, r_warnings, r_meta = scan_repo(target)

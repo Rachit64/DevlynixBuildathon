@@ -9,7 +9,7 @@ import { ActionPlan } from "./ActionPlan";
 import { FilterBar } from "./FilterBar";
 
 /** Categories shown for each scan type, in display order. */
-const URL_CATEGORIES: Category[] = ["headers", "transport", "xss"];
+const URL_CATEGORIES: Category[] = ["headers", "transport", "tls", "xss"];
 const REPO_CATEGORIES: Category[] = ["dependencies"];
 
 export function BentoGrid({ result }: { result: ScanResult }) {
