@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+/*
+  "Silent Coder" design system.
+  Deep charcoal backgrounds, subtle forest-green highlights, muted severity hues.
+  NO neon, NO hyper-bright colors. Everything desaturated and calm.
+*/
+@theme {
+  --color-bg: #0e1110;
+  --color-surface: #161a18;
+  --color-surface-2: #1c211e;
+  --color-border: #262c28;
+  --color-text: #e3e7e4;
+  --color-muted: #8a938c;
+
+  --color-forest: #3f6b4e;
+  --color-forest-dim: #2c4a37;
+  --color-forest-bright: #5c9670;
+
+  /* Severity palette — muted, never neon */
+  --color-sev-critical: #b5524c;
+  --color-sev-high: #be7b45;
+  --color-sev-medium: #bfa13a;
+  --color-sev-low: #4f8a65;
+  --color-sev-info: #6b7470;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+html,
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Thin, calm scrollbars in keeping with the aesthetic */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+}
+
+::selection {
+  background-color: var(--color-forest-dim);
+  color: var(--color-text);
+}
