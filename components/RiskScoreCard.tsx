@@ -34,9 +34,19 @@ interface RiskScoreCardProps {
   risk: RiskScore;
   target: string;
   scannedAt: string;
+  /** Severities currently active as filters (empty = show all). */
+  activeSeverities: Set<Severity>;
+  /** Toggle a severity in the filter. */
+  onToggleSeverity: (severity: Severity) => void;
 }
 
-export function RiskScoreCard({ risk, target, scannedAt }: RiskScoreCardProps) {
+export function RiskScoreCard({
+  risk,
+  target,
+  scannedAt,
+  activeSeverities,
+  onToggleSeverity,
+}: RiskScoreCardProps) {
   const gradeColor = GRADE_COLOR[risk.grade];
   return (
     <section className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 md:col-span-2">
@@ -81,23 +91,41 @@ export function RiskScoreCard({ risk, target, scannedAt }: RiskScoreCardProps) {
         </TreeErrorBoundary>
       </div>
 
+      {/* Clickable severity pills double as report filters. */}
       <div className="mt-4 flex flex-wrap gap-3">
-        {SEVERITY_ORDER.map((sev) => (
-          <div
-            key={sev}
-            className="flex items-center gap-2 rounded-lg bg-[var(--color-surface-2)] px-3 py-1.5"
-          >
-            <span
-              className="h-2 w-2 rounded-full"
-              style={{ backgroundColor: SEV_COLOR[sev] }}
-              aria-hidden
-            />
-            <span className="text-sm font-medium text-[var(--color-text)]">
-              {risk.counts[sev]}
-            </span>
-            <span className="text-xs capitalize text-[var(--color-muted)]">{sev}</span>
-          </div>
-        ))}
+        {SEVERITY_ORDER.map((sev) => {
+          const count = risk.counts[sev];
+          const active = activeSeverities.has(sev);
+          const color = SEV_COLOR[sev];
+          return (
+            <button
+              key={sev}
+              type="button"
+              onClick={() => onToggleSeverity(sev)}
+              disabled={count === 0}
+              aria-pressed={active}
+              className="flex items-center gap-2 rounded-lg px-3 py-1.5 transition-colors disabled:cursor-not-allowed disabled:opacity-45"
+              style={{
+                backgroundColor: active
+                  ? `color-mix(in srgb, ${color} 16%, transparent)`
+                  : "var(--color-surface-2)",
+                border: active
+                  ? `1px solid color-mix(in srgb, ${color} 45%, transparent)`
+                  : "1px solid transparent",
+              }}
+            >
+              <span
+                className="h-2 w-2 rounded-full"
+                style={{ backgroundColor: color }}
+                aria-hidden
+              />
+              <span className="text-sm font-medium text-[var(--color-text)]">
+                {count}
+              </span>
+              <span className="text-xs capitalize text-[var(--color-muted)]">{sev}</span>
+            </button>
+          );
+        })}
       </div>
     </section>
   );
