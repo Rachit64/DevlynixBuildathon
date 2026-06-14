@@ -49,14 +49,18 @@ blooming at high scores, bare & withered at low, transitioning gradually.
 - Pure-visual feature: no scanner/API/scoring/contract changes. See `tree_plan.md`.
 
 ## Glassmorphism UI
-Full-screen, glass-card aesthetic layered over the charcoal/forest palette.
+Full-screen, frosted-glass card aesthetic on the **light Organic Biophilic**
+palette (see Design mandate below).
 - `.glass-card` (in `app/globals.css`) is the **single source of truth** for the
-  translucent card look (`--color-surface-glass` + `backdrop-filter` blur, hover
-  lifts the card and warms its border). Cards use `.glass-card card-rise p-*`
-  instead of the old `rounded-xl border bg-[var(--color-surface)]` literal.
-  `card-rise` is the fade+rise mount animation. All animations are gated behind
-  `@media (prefers-reduced-motion: reduce)`.
-- `body::before` paints the ambient forest radial backdrop the glass refracts.
+  translucent card look (`--color-surface-glass` frosted white + `backdrop-filter`
+  blur + soft forest-tinted shadow; hover lifts the card and warms its border).
+  Cards use `.glass-card card-rise p-*` instead of the old
+  `rounded-xl border bg-[var(--color-surface)]` literal. `card-rise` is the
+  fade+rise mount animation; a `.stagger` parent (on the `BentoGrid` container)
+  delays each child's entrance ~60ms for a "bloom-in" cascade. All animations are
+  gated behind `@media (prefers-reduced-motion: reduce)`.
+- `body::before` paints the ambient sunlit light-green radial backdrop the glass
+  refracts.
 - Layout caps at `max-w-7xl`; `BentoGrid` is `md:grid-cols-2 xl:grid-cols-3`
   (hero/plan/filter span full width via `md:col-span-2 xl:col-span-3`).
 - `SeverityPieChart.tsx` — Recharts (`recharts` ^3) donut of `risk.counts` by
@@ -81,10 +85,15 @@ npm run build    # typecheck + production build gate
 ```
 Optional: set `GITHUB_TOKEN` to raise GitHub API rate limits for repo scans.
 
-## Design mandate ("Silent Coder")
-Charcoal backgrounds, subtle forest-green accents, Bento-grid layout, **no neon**.
-All colors come from `@theme` tokens in `app/globals.css` — use `var(--color-*)`,
-never hardcode bright hex.
+## Design mandate ("Silent Coder" — Organic Biophilic, light)
+Light, fresh, nature/tree aesthetic: sunlit mint page (`--color-bg #f0fdf4`),
+crisp white cards, deep **forest-green** primary, and a warm **amber accent**
+(`--color-accent #d97706`) reserved for the single primary CTA (the Scan button).
+Rounded/organic shapes, soft forest-tinted shadows, WCAG-AA contrast. All colors
+come from `@theme` tokens in `app/globals.css` — use `var(--color-*)`, never
+hardcode hex (one deliberate exception: the 3D tree's three.js material colors,
+which mirror these tokens in `lib/treeHealth.ts` + `components/tree/Blooms.tsx`
+since WebGL can't read CSS vars — keep them in sync if you retheme).
 
 ## Gotchas
 - `tailwindcss` and `@tailwindcss/postcss` must be the **same version** (4.3.1).
@@ -102,12 +111,14 @@ never hardcode bright hex.
   `@theme` tokens; the fallback hexes in the component must mirror them.
 
 ## Current status
-MVP + 3D health tree + glassmorphism UI complete and verified end-to-end: URL +
-repo scans work through the API, build passes, the report renders full-screen
-with glass cards (hover-elevate), animated buttons/pills, a Recharts severity
-donut, and the 3D tree coexisting (verified via headless-Chrome screenshots).
-Edge cases (invalid input, unreachable host, no manifest, no WebGL, no findings)
-degrade gracefully. See `plan.md` / `tree_plan.md` for task breakdowns.
+MVP + 3D health tree + light Organic-Biophilic glass UI complete and verified
+end-to-end: URL + repo scans work through the API, build passes, the report
+renders full-screen on the light green theme with frosted glass cards
+(hover-elevate, staggered bloom-in), an amber Scan CTA, animated pills/chips, a
+Recharts severity donut, and the 3D tree relit to read on white (verified via
+headless-Chrome screenshots). Edge cases (invalid input, unreachable host, no
+manifest, no WebGL, no findings) degrade gracefully. See `plan.md` /
+`tree_plan.md` for task breakdowns.
 
 ---
 

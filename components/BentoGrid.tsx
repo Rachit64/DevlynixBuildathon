@@ -57,7 +57,7 @@ export function BentoGrid({ result }: { result: ScanResult }) {
   );
 
   return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+    <div className="stagger grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
       <RiskScoreCard
         risk={result.risk}
         target={result.target}

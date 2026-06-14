@@ -19,7 +19,7 @@ dv/
 ├── app/
 │   ├── layout.tsx               # root layout, fonts, metadata
 │   ├── page.tsx                 # dashboard: ScanInput + states + BentoGrid (client)
-│   ├── globals.css              # "Silent Coder" @theme tokens (charcoal/forest/severity)
+│   ├── globals.css              # Organic Biophilic @theme tokens (light: mint/white/forest/amber/severity) + .glass-card/.stagger
 │   └── api/scan/route.ts        # POST /api/scan: detect → runScan → computeRisk → ScanResult
 │
 ├── components/                  # presentational React (client where needed)
@@ -69,11 +69,14 @@ dv/
   `scanners/main.py` docstring — edit both together.
 - **Styling tokens** live only in `app/globals.css`. Components reference
   `var(--color-*)`; they never define new bright colors.
-- **Glassmorphism**: the `.glass-card` class (translucent surface + blur +
-  hover-elevate), the `card-rise` mount animation, and the ambient `body::before`
-  backdrop all live in `app/globals.css` — tune the glass look there, not per
-  component. Cards apply `glass-card card-rise p-*`; motion is disabled under
-  `prefers-reduced-motion`. Severity pie data is `risk.counts` (pure-derived).
+- **Glassmorphism / light theme**: the `.glass-card` class (frosted-white surface
+  + blur + forest-tinted shadow + hover-elevate), the `card-rise` mount animation,
+  the `.stagger` parent (cascades children's entrance), and the ambient sunlit
+  `body::before` backdrop all live in `app/globals.css` — tune the whole light
+  Organic-Biophilic look there, not per component. Cards apply
+  `glass-card card-rise p-*`; the amber `--color-accent` is reserved for the one
+  primary CTA. Motion is disabled under `prefers-reduced-motion`. Severity pie
+  data is `risk.counts` (pure-derived).
 - Adding a check = new finding(s) in a `scanners/*.py` module with a `category`
   and `severity`; the UI picks it up automatically via category filtering in
   `BentoGrid.tsx` (add the category to `URL_CATEGORIES`/`REPO_CATEGORIES` if new).

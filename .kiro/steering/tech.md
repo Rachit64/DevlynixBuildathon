@@ -55,9 +55,10 @@ npm run build    # production build / typecheck gate
   A≥90 B≥75 C≥60 D≥40 else F. (`lib/riskScore.ts`)
 - Each `Finding` carries `category` ∈ {headers, dependencies, xss, transport, tls}
   and `severity`. New checks must set both.
-- UI colors come ONLY from `globals.css` `@theme` tokens (charcoal/forest/muted
-  severity). No neon, no inline bright hex. The 3D tree mirrors these tokens as
-  constants in `lib/treeHealth.ts`.
+- UI colors come ONLY from `globals.css` `@theme` tokens (light Organic Biophilic:
+  mint bg / white surface / forest greens / amber accent / light-tuned severity).
+  No inline hex. The 3D tree mirrors these tokens as three.js constants in
+  `lib/treeHealth.ts` + `components/tree/Blooms.tsx` (WebGL can't read CSS vars).
 - 3D health tree: all appearance is a function of `score` via
   `lib/treeHealth.ts::treeParamsForScore`. The skeleton is seeded & health-
   independent (`lib/treeGeometry.ts` + `lib/seed.ts`). To screenshot/verify in

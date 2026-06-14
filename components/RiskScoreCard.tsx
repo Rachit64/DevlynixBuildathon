@@ -104,7 +104,7 @@ export function RiskScoreCard({
               onClick={() => onToggleSeverity(sev)}
               disabled={count === 0}
               aria-pressed={active}
-              className="flex items-center gap-2 rounded-lg px-3 py-1.5 transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[.97] disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0 motion-reduce:transition-colors motion-reduce:hover:translate-y-0"
+              className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-1.5 transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[.97] disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0 motion-reduce:transition-colors motion-reduce:hover:translate-y-0"
               style={{
                 backgroundColor: active
                   ? `color-mix(in srgb, ${color} 16%, transparent)`

@@ -21,7 +21,7 @@ import type { TreeGeometry } from "@/lib/treeGeometry";
 import { MAX_BLOOMS } from "@/lib/treeHealth";
 import { bendPoint, damp, type AnimatedParams } from "./treeShared";
 
-const BLOOM_COLOR = new Color("#c98b97"); // muted blush
+const BLOOM_COLOR = new Color("#f9a8c4"); // soft blossom pink (light scene)
 
 export function Blooms({
   geometry,
@@ -39,8 +39,8 @@ export function Blooms({
         color: BLOOM_COLOR,
         roughness: 0.6,
         metalness: 0,
-        emissive: new Color("#3a2126"), // very dim, keeps blooms readable in charcoal scene
-        emissiveIntensity: 0.25,
+        emissive: new Color("#fbcfe0"), // soft warm lift so blooms glow gently on the light card
+        emissiveIntensity: 0.2,
       }),
     [],
   );

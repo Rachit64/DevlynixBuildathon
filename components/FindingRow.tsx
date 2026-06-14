@@ -23,7 +23,7 @@ export function FindingRow({ finding }: { finding: Finding }) {
         type="button"
         onClick={() => setExpanded((v) => !v)}
         aria-expanded={expanded}
-        className="flex w-full items-start justify-between gap-3 text-left"
+        className="group flex w-full cursor-pointer items-start justify-between gap-3 text-left"
       >
         <span className="flex min-w-0 items-start gap-2">
           <svg
@@ -41,7 +41,7 @@ export function FindingRow({ finding }: { finding: Finding }) {
               strokeLinejoin="round"
             />
           </svg>
-          <span className="text-sm font-medium text-[var(--color-text)]">
+          <span className="text-sm font-medium text-[var(--color-text)] transition-colors group-hover:text-[var(--color-forest)]">
             {finding.title}
           </span>
         </span>
@@ -64,7 +64,7 @@ export function FindingRow({ finding }: { finding: Finding }) {
               </p>
             )}
             {finding.evidence && (
-              <code className="mt-1.5 block overflow-x-auto rounded bg-[var(--color-bg)] px-2 py-1 font-mono text-xs text-[var(--color-muted)]">
+              <code className="mt-1.5 block overflow-x-auto rounded border border-[var(--color-border)] bg-[var(--color-surface-2)] px-2 py-1 font-mono text-xs text-[var(--color-muted)]">
                 {finding.evidence}
               </code>
             )}

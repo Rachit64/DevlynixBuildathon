@@ -1,32 +1,38 @@
 @import "tailwindcss";
 
 /*
-  "Silent Coder" design system.
-  Deep charcoal backgrounds, subtle forest-green highlights, muted severity hues.
-  NO neon, NO hyper-bright colors. Everything desaturated and calm.
+  "Silent Coder" design system — Organic Biophilic (light).
+  Fresh light-green nature theme: sunlit mint backdrop, crisp white cards, deep
+  forest-green primary, a warm amber "sunlight" accent for the primary CTA.
+  Light, calm, and readable (WCAG AA) — no harsh darks, no muddy contrast.
 */
 @theme {
-  --color-bg: #0e1110;
-  --color-surface: #161a18;
-  --color-surface-2: #1c211e;
-  --color-border: #262c28;
-  --color-text: #e3e7e4;
-  --color-muted: #8a938c;
+  --color-bg: #f0fdf4; /* sunlit mint page */
+  --color-surface: #ffffff; /* crisp card */
+  --color-surface-2: #ecfdf5; /* nested chips / tint */
+  --color-border: #e2efe7; /* soft sage hairline */
+  --color-text: #0f172a; /* near-black ink */
+  --color-muted: #64748b; /* slate muted */
 
-  /* Glassmorphism — translucent surfaces that refract the ambient backdrop */
-  --color-surface-glass: color-mix(in srgb, var(--color-surface) 60%, transparent);
-  --color-border-glass: color-mix(in srgb, var(--color-text) 9%, transparent);
+  /* Forest greens — names thread through every component; only values change. */
+  --color-forest: #15803d; /* primary */
+  --color-forest-dim: #059669; /* secondary / deep */
+  --color-forest-bright: #22c55e; /* lush highlight */
 
-  --color-forest: #3f6b4e;
-  --color-forest-dim: #2c4a37;
-  --color-forest-bright: #5c9670;
+  /* Warm amber "sunlight through leaves" accent — primary CTA + highlights. */
+  --color-accent: #d97706;
+  --color-accent-soft: color-mix(in srgb, var(--color-accent) 14%, transparent);
 
-  /* Severity palette — muted, never neon */
-  --color-sev-critical: #b5524c;
-  --color-sev-high: #be7b45;
-  --color-sev-medium: #bfa13a;
-  --color-sev-low: #4f8a65;
-  --color-sev-info: #6b7470;
+  /* Glassmorphism — frosted white that refracts the sunlit backdrop. */
+  --color-surface-glass: color-mix(in srgb, var(--color-surface) 72%, transparent);
+  --color-border-glass: color-mix(in srgb, var(--color-forest) 14%, transparent);
+
+  /* Severity palette — tuned for contrast on a light background. */
+  --color-sev-critical: #dc2626;
+  --color-sev-high: #ea580c;
+  --color-sev-medium: #ca8a04;
+  --color-sev-low: #16a34a;
+  --color-sev-info: #64748b;
 
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
@@ -40,9 +46,9 @@ body {
 }
 
 /*
-  Ambient page backdrop. A few large, very low-opacity forest radials give the
-  glass cards something soft to refract. Fixed + behind everything, no neon —
-  the gradients are desaturated and barely-there, in keeping with the aesthetic.
+  Ambient page backdrop. Soft, sunlit light-green radials over the mint page —
+  dappled-light-through-canopy feel that the frosted glass cards refract.
+  Low opacity and barely-there so text stays crisp.
 */
 body::before {
   content: "";
@@ -53,17 +59,17 @@ body::before {
   background:
     radial-gradient(
       60rem 60rem at 12% -10%,
-      color-mix(in srgb, var(--color-forest) 22%, transparent),
+      color-mix(in srgb, var(--color-forest-bright) 28%, transparent),
       transparent 60%
     ),
     radial-gradient(
       55rem 55rem at 100% 0%,
-      color-mix(in srgb, var(--color-forest-bright) 12%, transparent),
+      color-mix(in srgb, var(--color-accent) 14%, transparent),
       transparent 55%
     ),
     radial-gradient(
       70rem 70rem at 50% 120%,
-      color-mix(in srgb, var(--color-forest-dim) 28%, transparent),
+      color-mix(in srgb, var(--color-forest-dim) 22%, transparent),
       transparent 60%
     );
 }
@@ -75,7 +81,7 @@ body::before {
 }
 
 ::selection {
-  background-color: var(--color-forest-dim);
+  background-color: color-mix(in srgb, var(--color-forest-bright) 35%, transparent);
   color: var(--color-text);
 }
 
@@ -87,11 +93,13 @@ body::before {
 @layer components {
   .glass-card {
     background-color: var(--color-surface-glass);
-    backdrop-filter: blur(14px) saturate(125%);
-    -webkit-backdrop-filter: blur(14px) saturate(125%);
+    backdrop-filter: blur(14px) saturate(130%);
+    -webkit-backdrop-filter: blur(14px) saturate(130%);
     border: 1px solid var(--color-border-glass);
-    border-radius: 0.75rem;
-    box-shadow: 0 1px 0 0 color-mix(in srgb, var(--color-text) 5%, transparent) inset;
+    border-radius: 1.125rem; /* organic, rounded */
+    box-shadow:
+      0 10px 30px -18px color-mix(in srgb, var(--color-forest) 45%, transparent),
+      0 1px 0 0 rgba(255, 255, 255, 0.7) inset;
     transition:
       transform 220ms ease,
       box-shadow 220ms ease,
@@ -101,15 +109,28 @@ body::before {
   .glass-card:hover {
     transform: translateY(-3px);
     box-shadow:
-      0 14px 34px -14px rgba(0, 0, 0, 0.6),
-      0 1px 0 0 color-mix(in srgb, var(--color-text) 8%, transparent) inset;
-    border-color: color-mix(in srgb, var(--color-forest) 38%, var(--color-border-glass));
+      0 22px 40px -20px color-mix(in srgb, var(--color-forest) 55%, transparent),
+      0 1px 0 0 rgba(255, 255, 255, 0.85) inset;
+    border-color: color-mix(in srgb, var(--color-forest) 45%, var(--color-border-glass));
   }
 
   /* Mount entrance — fade + rise. */
   .card-rise {
     animation: card-rise 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
+
+  /*
+    Staggered entrance — children "bloom" in one after another. Apply to a grid
+    container; each .card-rise child gets an incremental delay. Capped so a long
+    report doesn't crawl in.
+  */
+  .stagger > .card-rise:nth-child(1) { animation-delay: 0ms; }
+  .stagger > .card-rise:nth-child(2) { animation-delay: 60ms; }
+  .stagger > .card-rise:nth-child(3) { animation-delay: 120ms; }
+  .stagger > .card-rise:nth-child(4) { animation-delay: 180ms; }
+  .stagger > .card-rise:nth-child(5) { animation-delay: 240ms; }
+  .stagger > .card-rise:nth-child(6) { animation-delay: 300ms; }
+  .stagger > .card-rise:nth-child(n + 7) { animation-delay: 360ms; }
 }
 
 @keyframes card-rise {
@@ -153,7 +174,9 @@ body::before {
     transition: border-color 200ms ease;
   }
 
-  .card-rise {
+  .card-rise,
+  .stagger > .card-rise {
     animation: none;
+    animation-delay: 0ms;
   }
 }

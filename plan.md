@@ -221,3 +221,36 @@ the wide container with a 3-col bento at `xl`; cards lift on hover; the donut
 shows the correct muted severity colors + counts; the 3D tree still renders.
 Verified end-to-end via headless-Chrome screenshots (URL scan, grade D, 8
 findings: high 2 / medium 1 / low 3 / info 2).
+
+## Light "Organic Biophilic" redesign (added)
+
+Re-skinned the whole UI from the dark charcoal theme to a fresh, light
+nature/tree aesthetic (design direction from the `ui-ux-pro-max` skill).
+**Pure-presentation** — structure, scanner, API, contract, and scoring unchanged.
+Token names are reused verbatim; only their *values* change, so components
+inherit the new look with no structural edits.
+
+- **Light palette** — `app/globals.css` `@theme` rewritten: mint bg (`#f0fdf4`),
+  white surfaces, forest-green primary (`#15803d`/`#059669`/`#22c55e`), a new warm
+  **amber accent** (`--color-accent #d97706`) for the one primary CTA, and
+  light-tuned severity colors. Frosted-white glass (`--color-surface-glass`), soft
+  forest-tinted shadows, organic 1.125rem radii, and a sunlit light-green
+  `body::before` backdrop.
+- **Staggered entrance** — a `.stagger` parent on the `BentoGrid` container
+  cascades each `.card-rise` child's entrance (~60ms apart) so the report blooms
+  in. Reduced-motion zeroes the delays.
+- **3D tree relit for light** — `lib/treeHealth.ts` + `components/tree/Blooms.tsx`
+  color constants retuned (vivid greens, warm-legible withered tones, soft blossom
+  blooms, sunlit motes); `components/tree/HealthTree.tsx` lighting brightened
+  (white sky / mint bounce / warm sun key). **No logic/threshold changes** — tree
+  health still tracks the score identically.
+- **CTA + polish** — `ScanInput` Scan button is now the amber CTA; `cursor-pointer`
+  on pills/chips/findings; `FindingRow` evidence block uses a legible light tint;
+  pie chart fallback hexes + tooltip surface updated to light values (it already
+  re-resolves `--color-sev-*` at runtime).
+
+Verify: `npm run build` exits 0; whole app is light green/nature themed (no
+leftover charcoal); amber Scan CTA; cards lift + stagger in; the 3D tree reads
+beautifully on white and still withers/blooms with the score. Verified via
+headless-Chrome screenshots (URL scan, grade D / 40, withered amber tree on a
+white card).

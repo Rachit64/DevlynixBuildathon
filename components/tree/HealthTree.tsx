@@ -77,9 +77,11 @@ function TreeScene({
 
   return (
     <>
-      {/* Dim, calm lighting in keeping with the charcoal aesthetic. */}
-      <hemisphereLight args={["#cdd7cf", "#0e1110", 0.55]} />
-      <directionalLight position={[3, 6, 4]} intensity={0.7} color="#dfe7e0" />
+      {/* Bright, airy lighting for the light biophilic card — sky above, soft
+          mint bounce below, warm sun key so foliage pops on white. */}
+      <hemisphereLight args={["#ffffff", "#dcfce7", 1.05]} />
+      <directionalLight position={[3, 6, 4]} intensity={1.0} color="#fff7ed" />
+      <ambientLight intensity={0.35} />
       <group position={[0, -2.4, 0]}>
         <TreeMesh geometry={geometry} params={animated} />
         <Foliage geometry={geometry} params={animated} />

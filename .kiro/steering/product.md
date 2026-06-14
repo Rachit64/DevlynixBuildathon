@@ -43,17 +43,20 @@ All probes are **read-only, non-destructive, GET-only, single-host**, with hard
 request and time caps. This tool is for scanning targets you own or are
 authorized to test.
 
-## Global UI/UX mandate — "Silent Coder" aesthetic
-- Deep **charcoal** backgrounds, subtle **forest-green** highlights.
+## Global UI/UX mandate — Organic Biophilic (light)
+- Fresh, light **nature/tree** aesthetic: a **sunlit mint** page (`#f0fdf4`),
+  **crisp white** cards, deep **forest-green** accents, and a warm **amber**
+  accent (`#d97706`) reserved for the single primary CTA (the Scan button).
 - Clean, modern **full-screen Bento-grid** layout (caps at `max-w-7xl`, 3 columns
-  at `xl`).
-- **Glassmorphism**: translucent `.glass-card` surfaces with a backdrop blur over
-  an ambient forest-radial backdrop; cards lift on hover; buttons and filter pills
-  animate (all motion disabled under `prefers-reduced-motion`). Tuned muted so the
-  glass never reads as neon.
-- **No neon, no hyper-bright colors.** Severity colors are muted. The 3D tree
-  obeys this too: muted forest greens, soft blush blooms (not hot pink),
-  withered browns from the severity palette.
+  at `xl`), with rounded/organic card shapes.
+- **Glassmorphism**: frosted-white `.glass-card` surfaces with a backdrop blur
+  and soft forest-tinted shadow over an ambient sunlit light-green backdrop; cards
+  lift on hover and bloom in with a stagger; buttons and filter pills animate (all
+  motion disabled under `prefers-reduced-motion`).
+- **WCAG-AA contrast, no muddy darks.** Severity colors are vivid-but-legible on
+  the light background. The 3D tree matches: lush vivid greens when healthy,
+  warm-but-readable withered tones when sick, soft blossom blooms, sunlit motes.
 - Palette is defined once in `app/globals.css` (`@theme` tokens). Always use
-  those CSS variables — never hardcode bright hex values. `lib/treeHealth.ts`
-  mirrors these tokens as constants (kept in sync with a comment pointer).
+  those CSS variables — never hardcode hex values. `lib/treeHealth.ts` and
+  `components/tree/Blooms.tsx` mirror these tokens as three.js constants (WebGL
+  can't read CSS vars; kept in sync with a comment pointer).

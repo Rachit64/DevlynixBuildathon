@@ -1,9 +1,10 @@
 # Silent Coder — Lightweight Vulnerability Scanner
 
 Paste a **URL** or a **GitHub repository link** and get a clean, risk-classified
-security report. Built for the "Silent Coder" aesthetic: deep charcoal, subtle
-forest-green, a full-screen **glassmorphism** Bento-grid layout — no neon. Cards
-are translucent and lift on hover; buttons and filter pills animate.
+security report. Built for a fresh, light **"Organic Biophilic"** aesthetic:
+a sunlit mint backdrop, crisp white **glassmorphism** cards on a full-screen
+Bento-grid, deep forest-green accents, and a warm amber Scan button. Cards are
+frosted and lift on hover, bloom in with a stagger, and buttons/pills animate.
 
 The score card features a **3D "health tree"** (React Three Fiber): it grows
 lush, green, and blooming when a target scores well, and turns sparse, withered,

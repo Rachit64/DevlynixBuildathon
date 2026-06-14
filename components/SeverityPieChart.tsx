@@ -37,11 +37,11 @@ const SEV_LABEL: Record<Severity, string> = {
 
 /** Fallback hexes mirror the @theme tokens, used before CSS vars resolve. */
 const SEV_FALLBACK: Record<Severity, string> = {
-  critical: "#b5524c",
-  high: "#be7b45",
-  medium: "#bfa13a",
-  low: "#4f8a65",
-  info: "#6b7470",
+  critical: "#dc2626",
+  high: "#ea580c",
+  medium: "#ca8a04",
+  low: "#16a34a",
+  info: "#64748b",
 };
 
 interface SliceDatum {
@@ -129,9 +129,10 @@ export function SeverityPieChart({
                 <Tooltip
                   cursor={false}
                   contentStyle={{
-                    backgroundColor: "var(--color-surface-2)",
+                    backgroundColor: "var(--color-surface)",
                     border: "1px solid var(--color-border)",
-                    borderRadius: "0.5rem",
+                    borderRadius: "0.625rem",
+                    boxShadow: "0 8px 24px -12px color-mix(in srgb, var(--color-forest) 40%, transparent)",
                     fontSize: "0.75rem",
                     color: "var(--color-text)",
                   }}

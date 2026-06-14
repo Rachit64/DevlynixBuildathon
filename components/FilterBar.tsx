@@ -35,7 +35,7 @@ export function FilterBar({
             type="button"
             onClick={() => onSelectCategory(active ? null : cat)}
             aria-pressed={active}
-            className="rounded-lg px-3 py-1.5 text-xs font-medium transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[.97] motion-reduce:transition-colors motion-reduce:hover:translate-y-0"
+            className="cursor-pointer rounded-lg px-3 py-1.5 text-xs font-medium transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[.97] motion-reduce:transition-colors motion-reduce:hover:translate-y-0"
             style={{
               backgroundColor: active
                 ? "var(--color-forest-dim)"

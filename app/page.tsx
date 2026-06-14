@@ -46,16 +46,7 @@ export default function Home() {
             }}
             aria-hidden
           />
-          <h1 className="text-lg font-semibold tracking-tight text-[var(--color-text)]">
-            Silent Coder
-          </h1>
-          <span className="text-sm text-[var(--color-muted)]">/ Vulnerability Scanner</span>
         </div>
-        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--color-muted)]">
-          Paste a live URL or a GitHub repository link. We check security headers,
-          transport &amp; cookie hygiene, basic reflected-XSS surface, and known
-          vulnerable dependencies (via OSV.dev), then classify the risk.
-        </p>
 
         <div className="mt-6">
           <ScanInput onScan={handleScan} loading={loading} />

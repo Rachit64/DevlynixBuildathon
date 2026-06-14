@@ -6,23 +6,24 @@
  * color, blooms, droop, particles) is a continuous function of the score, so
  * the tree transitions smoothly as the score changes.
  *
- * Color constants mirror the "Silent Coder" @theme tokens in app/globals.css.
- * Keep them in sync with that file. NO neon — muted forest greens, soft blush
- * blooms, withered browns drawn from the severity palette.
+ * Color constants mirror the Organic Biophilic (light) @theme tokens in
+ * app/globals.css. Keep them in sync with that file. Tuned to read beautifully
+ * on a crisp white card: lush vivid greens when healthy, warm-but-legible
+ * withered tones when sick, soft blooms and sunlit motes.
  */
 
 import { Color } from "three";
 
-// --- Palette (mirror of app/globals.css @theme tokens) ---
-const FOREST_BRIGHT = "#5c9670"; // --color-forest-bright (lush leaves)
-const FOREST_DIM = "#2c4a37"; // --color-forest-dim (healthy-but-deep)
-const WITHER_BROWN = "#be7b45"; // --color-sev-high (dying foliage)
-const DEAD_GREY = "#6b7470"; // --color-sev-info (bare/dead)
-const BARK_HEALTHY = "#3a322a"; // warm dim bark
-const BARK_DEAD = "#2a2c29"; // greyed bark
-const BLOOM_BLUSH = "#c98b97"; // muted blush — deliberately NOT hot pink
-const MOTE_LIGHT = "#9db39e"; // soft pollen — muted sage, not glowing
-const FALLING_LEAF = "#9c6b3f"; // drifting withered fleck
+// --- Palette (mirror of app/globals.css @theme tokens, tuned for light) ---
+const FOREST_BRIGHT = "#22c55e"; // --color-forest-bright (lush leaves)
+const FOREST_DIM = "#15803d"; // --color-forest (healthy-but-deep canopy)
+const WITHER_BROWN = "#c2722f"; // warm dying foliage (legible on white)
+const DEAD_GREY = "#94a3b8"; // muted slate (bare/dead, visible on white)
+const BARK_HEALTHY = "#7c5a3a"; // warm living bark
+const BARK_DEAD = "#a8a29e"; // greyed/dry bark (light)
+const BLOOM_BLUSH = "#f9a8c4"; // soft blossom pink — gentle, not hot
+const MOTE_LIGHT = "#fcd34d"; // warm sunlight pollen
+const FALLING_LEAF = "#c2722f"; // drifting withered fleck
 
 export type ParticleMode = "falling" | "none" | "motes";
 
