@@ -7,6 +7,7 @@ import { RiskScoreCard } from "./RiskScoreCard";
 import { CategoryCard } from "./CategoryCard";
 import { ActionPlan } from "./ActionPlan";
 import { FilterBar } from "./FilterBar";
+import { SeverityPieChart } from "./SeverityPieChart";
 
 /** Categories shown for each scan type, in display order. */
 const URL_CATEGORIES: Category[] = ["headers", "transport", "tls", "xss"];
@@ -56,7 +57,7 @@ export function BentoGrid({ result }: { result: ScanResult }) {
   );
 
   return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
       <RiskScoreCard
         risk={result.risk}
         target={result.target}
@@ -64,6 +65,8 @@ export function BentoGrid({ result }: { result: ScanResult }) {
         activeSeverities={activeSeverities}
         onToggleSeverity={toggleSeverity}
       />
+
+      <SeverityPieChart counts={result.risk.counts} />
 
       <ActionPlan findings={result.findings} />
 
@@ -89,7 +92,7 @@ export function BentoGrid({ result }: { result: ScanResult }) {
       })}
 
       {hasActiveFilter && totalVisible === 0 && (
-        <section className="rounded-xl border border-dashed border-[var(--color-border)] p-8 text-center text-sm text-[var(--color-muted)] md:col-span-2">
+        <section className="glass-card card-rise border-dashed p-8 text-center text-sm text-[var(--color-muted)] md:col-span-2 xl:col-span-3">
           No findings match the current filter.{" "}
           <button
             type="button"
@@ -102,7 +105,7 @@ export function BentoGrid({ result }: { result: ScanResult }) {
       )}
 
       {result.warnings.length > 0 && (
-        <section className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 md:col-span-2">
+        <section className="glass-card card-rise p-5 md:col-span-2 xl:col-span-3">
           <h3 className="mb-2 text-sm font-semibold tracking-wide text-[var(--color-muted)] uppercase">
             Scanner notes
           </h3>

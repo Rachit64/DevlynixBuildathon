@@ -49,7 +49,7 @@ export function RiskScoreCard({
 }: RiskScoreCardProps) {
   const gradeColor = GRADE_COLOR[risk.grade];
   return (
-    <section className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 md:col-span-2">
+    <section className="glass-card card-rise p-6 md:col-span-2 xl:col-span-2">
       <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <p className="text-xs uppercase tracking-wide text-[var(--color-muted)]">
@@ -104,7 +104,7 @@ export function RiskScoreCard({
               onClick={() => onToggleSeverity(sev)}
               disabled={count === 0}
               aria-pressed={active}
-              className="flex items-center gap-2 rounded-lg px-3 py-1.5 transition-colors disabled:cursor-not-allowed disabled:opacity-45"
+              className="flex items-center gap-2 rounded-lg px-3 py-1.5 transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[.97] disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0 motion-reduce:transition-colors motion-reduce:hover:translate-y-0"
               style={{
                 backgroundColor: active
                   ? `color-mix(in srgb, ${color} 16%, transparent)`

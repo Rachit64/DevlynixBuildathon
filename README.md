@@ -2,12 +2,14 @@
 
 Paste a **URL** or a **GitHub repository link** and get a clean, risk-classified
 security report. Built for the "Silent Coder" aesthetic: deep charcoal, subtle
-forest-green, Bento-grid layout — no neon.
+forest-green, a full-screen **glassmorphism** Bento-grid layout — no neon. Cards
+are translucent and lift on hover; buttons and filter pills animate.
 
 The score card features a **3D "health tree"** (React Three Fiber): it grows
 lush, green, and blooming when a target scores well, and turns sparse, withered,
 and bare when it scores poorly — a living, at-a-glance health gauge that
-transitions smoothly with the score.
+transitions smoothly with the score. Beside it, a **severity donut chart**
+(Recharts) breaks the findings down by severity.
 
 ## What it checks
 
@@ -17,6 +19,8 @@ transitions smoothly with the score.
 - Transport: HTTP-vs-HTTPS
 - Cookies: Secure / HttpOnly / SameSite flags
 - Basic reflected-XSS probe on query parameters (heuristic, non-destructive)
+- TLS certificate: expiry (expired / ≤14d / ≤30d), trust & self-signed, hostname
+  mismatch, and obsolete protocols (TLSv1.1 and below) — one read-only handshake
 
 **For a GitHub repo**
 - Parses `package.json` (npm) and `requirements.txt` (PyPI)
@@ -27,7 +31,8 @@ Each scan produces an overall **safety score (0–100)** and **letter grade (A�
 
 ## Stack
 Next.js 15 (App Router) + React 19 + TypeScript + Tailwind v4, with Python 3
-scanner scripts spawned by the API route. No API keys required.
+scanner scripts spawned by the API route. React Three Fiber renders the 3D health
+tree and Recharts renders the severity donut. No API keys required.
 
 ## Quick start
 

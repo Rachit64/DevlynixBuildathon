@@ -13,6 +13,10 @@
   --color-text: #e3e7e4;
   --color-muted: #8a938c;
 
+  /* Glassmorphism — translucent surfaces that refract the ambient backdrop */
+  --color-surface-glass: color-mix(in srgb, var(--color-surface) 60%, transparent);
+  --color-border-glass: color-mix(in srgb, var(--color-text) 9%, transparent);
+
   --color-forest: #3f6b4e;
   --color-forest-dim: #2c4a37;
   --color-forest-bright: #5c9670;
@@ -35,6 +39,35 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/*
+  Ambient page backdrop. A few large, very low-opacity forest radials give the
+  glass cards something soft to refract. Fixed + behind everything, no neon —
+  the gradients are desaturated and barely-there, in keeping with the aesthetic.
+*/
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      60rem 60rem at 12% -10%,
+      color-mix(in srgb, var(--color-forest) 22%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      55rem 55rem at 100% 0%,
+      color-mix(in srgb, var(--color-forest-bright) 12%, transparent),
+      transparent 55%
+    ),
+    radial-gradient(
+      70rem 70rem at 50% 120%,
+      color-mix(in srgb, var(--color-forest-dim) 28%, transparent),
+      transparent 60%
+    );
+}
+
 /* Thin, calm scrollbars in keeping with the aesthetic */
 * {
   scrollbar-width: thin;
@@ -44,4 +77,83 @@ body {
 ::selection {
   background-color: var(--color-forest-dim);
   color: var(--color-text);
+}
+
+/*
+  Glassmorphism card primitive. Translucent surface + backdrop blur + soft
+  hairline border. Cards lift and warm their border on hover. Tune the whole
+  glass look from here.
+*/
+@layer components {
+  .glass-card {
+    background-color: var(--color-surface-glass);
+    backdrop-filter: blur(14px) saturate(125%);
+    -webkit-backdrop-filter: blur(14px) saturate(125%);
+    border: 1px solid var(--color-border-glass);
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 0 0 color-mix(in srgb, var(--color-text) 5%, transparent) inset;
+    transition:
+      transform 220ms ease,
+      box-shadow 220ms ease,
+      border-color 220ms ease;
+  }
+
+  .glass-card:hover {
+    transform: translateY(-3px);
+    box-shadow:
+      0 14px 34px -14px rgba(0, 0, 0, 0.6),
+      0 1px 0 0 color-mix(in srgb, var(--color-text) 8%, transparent) inset;
+    border-color: color-mix(in srgb, var(--color-forest) 38%, var(--color-border-glass));
+  }
+
+  /* Mount entrance — fade + rise. */
+  .card-rise {
+    animation: card-rise 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes card-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* A gentle pulsing dot for in-flight scan feedback. */
+@keyframes soft-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Respect users who prefer less motion: kill transforms and entrances. */
+@media (prefers-reduced-motion: reduce) {
+  .glass-card,
+  .glass-card:hover {
+    transform: none;
+    transition: border-color 200ms ease;
+  }
+
+  .card-rise {
+    animation: none;
+  }
 }

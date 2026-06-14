@@ -24,10 +24,13 @@ dv/
 │
 ├── components/                  # presentational React (client where needed)
 │   ├── ScanInput.tsx            # single input + Scan button (client)
-│   ├── BentoGrid.tsx            # lays out RiskScoreCard + CategoryCards + warnings
-│   ├── RiskScoreCard.tsx        # hero: grade, score, severity counts + 3D health tree (client)
-│   ├── CategoryCard.tsx         # one panel per category, lists findings
-│   ├── FindingRow.tsx           # a single finding (title, desc, fix, evidence, ref)
+│   ├── BentoGrid.tsx            # CLIENT: owns filter state; 3-col bento (xl); lays out score card, pie, action plan, filter bar, category cards, warnings
+│   ├── RiskScoreCard.tsx        # hero: grade, score, 3D tree + clickable severity-filter pills (client)
+│   ├── SeverityPieChart.tsx     # CLIENT: Recharts donut of risk.counts by severity; resolves --color-sev-* via getComputedStyle
+│   ├── ActionPlan.tsx           # prioritized remediation checklist (info excluded, severity-sorted, numbered)
+│   ├── FilterBar.tsx            # category filter chips + clear-filters affordance
+│   ├── CategoryCard.tsx         # one panel per category, lists findings (filtered by parent)
+│   ├── FindingRow.tsx           # CLIENT: collapsible finding (grid-rows animation; title/desc/fix/evidence/ref)
 │   ├── SeverityBadge.tsx        # muted severity pill
 │   └── tree/                    # 3D "health tree" (React Three Fiber, client-only)
 │       ├── HealthTree.tsx       # <Canvas> orchestrator; lerps params→score each frame (default export)
@@ -54,6 +57,7 @@ dv/
     ├── main.py                  # CLI dispatcher; prints ScannerOutput JSON on stdout
     ├── header_scanner.py        # security headers + transport + cookies (url)
     ├── xss_scanner.py           # reflected-XSS probe (url)
+    ├── tls_scanner.py           # TLS cert inspection — expiry/trust/host/protocol (url)
     ├── dep_scanner.py           # GitHub manifest fetch + parse (repo)
     ├── osv.py                   # OSV.dev batch client
     └── .venv/                   # local virtualenv (gitignored)
@@ -65,9 +69,19 @@ dv/
   `scanners/main.py` docstring — edit both together.
 - **Styling tokens** live only in `app/globals.css`. Components reference
   `var(--color-*)`; they never define new bright colors.
+- **Glassmorphism**: the `.glass-card` class (translucent surface + blur +
+  hover-elevate), the `card-rise` mount animation, and the ambient `body::before`
+  backdrop all live in `app/globals.css` — tune the glass look there, not per
+  component. Cards apply `glass-card card-rise p-*`; motion is disabled under
+  `prefers-reduced-motion`. Severity pie data is `risk.counts` (pure-derived).
 - Adding a check = new finding(s) in a `scanners/*.py` module with a `category`
   and `severity`; the UI picks it up automatically via category filtering in
   `BentoGrid.tsx` (add the category to `URL_CATEGORIES`/`REPO_CATEGORIES` if new).
+  It also flows into `ActionPlan` automatically (any non-`info` finding).
+- **Report interactivity** is client-side and pure-derived: `BentoGrid` owns the
+  severity + category filter state and passes filtered findings down. `ActionPlan`
+  and the collapsible `FindingRow` derive everything from `Finding` — no scanner,
+  API, contract, or scoring changes are needed to extend them.
 - **3D health tree**: `lib/treeHealth.ts` is the single source of truth — every
   visual is a function of `score`, so tweak appearance there, not in components.
   The skeleton (`lib/treeGeometry.ts`) is health-independent and seeded by target

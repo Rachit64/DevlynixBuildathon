@@ -35,12 +35,15 @@ export default function Home() {
   }
 
   return (
-    <main className="mx-auto min-h-screen w-full max-w-5xl px-5 py-12 sm:py-16">
-      <header className="mb-10">
+    <main className="mx-auto min-h-screen w-full max-w-7xl px-5 py-12 sm:px-8 sm:py-16">
+      <header className="card-rise glass-card mb-10 p-6 sm:p-8">
         <div className="flex items-center gap-2.5">
           <span
             className="h-3 w-3 rounded-full"
-            style={{ backgroundColor: "var(--color-forest)" }}
+            style={{
+              backgroundColor: "var(--color-forest)",
+              boxShadow: "0 0 12px color-mix(in srgb, var(--color-forest-bright) 70%, transparent)",
+            }}
             aria-hidden
           />
           <h1 className="text-lg font-semibold tracking-tight text-[var(--color-text)]">
@@ -53,20 +56,27 @@ export default function Home() {
           transport &amp; cookie hygiene, basic reflected-XSS surface, and known
           vulnerable dependencies (via OSV.dev), then classify the risk.
         </p>
-      </header>
 
-      <ScanInput onScan={handleScan} loading={loading} />
+        <div className="mt-6">
+          <ScanInput onScan={handleScan} loading={loading} />
+        </div>
+      </header>
 
       <div className="mt-8">
         {loading && (
-          <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-8 text-center text-sm text-[var(--color-muted)]">
+          <div className="glass-card flex items-center justify-center gap-3 p-8 text-center text-sm text-[var(--color-muted)]">
+            <span className="flex gap-1" aria-hidden>
+              <span className="h-2 w-2 rounded-full bg-[var(--color-forest-bright)] [animation:soft-pulse_1.2s_ease-in-out_infinite]" />
+              <span className="h-2 w-2 rounded-full bg-[var(--color-forest-bright)] [animation:soft-pulse_1.2s_ease-in-out_infinite_0.2s]" />
+              <span className="h-2 w-2 rounded-full bg-[var(--color-forest-bright)] [animation:soft-pulse_1.2s_ease-in-out_infinite_0.4s]" />
+            </span>
             Running scan… this can take a few seconds for repositories.
           </div>
         )}
 
         {error && !loading && (
           <div
-            className="rounded-xl border p-5 text-sm"
+            className="glass-card p-5 text-sm"
             style={{
               borderColor: "color-mix(in srgb, var(--color-sev-critical) 30%, transparent)",
               backgroundColor: "color-mix(in srgb, var(--color-sev-critical) 8%, transparent)",
@@ -80,7 +90,7 @@ export default function Home() {
         {result && !loading && <BentoGrid result={result} />}
 
         {!result && !loading && !error && (
-          <div className="rounded-xl border border-dashed border-[var(--color-border)] p-10 text-center text-sm text-[var(--color-muted)]">
+          <div className="glass-card border-dashed p-10 text-center text-sm text-[var(--color-muted)]">
             Results will appear here as a risk-classified report.
           </div>
         )}

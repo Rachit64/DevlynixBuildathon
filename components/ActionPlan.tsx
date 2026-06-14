@@ -13,7 +13,7 @@ export function ActionPlan({ findings }: { findings: Finding[] }) {
   const actionable = sortBySeverity(findings.filter((f) => f.severity !== "info"));
 
   return (
-    <section className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 md:col-span-2">
+    <section className="glass-card card-rise p-6 md:col-span-2 xl:col-span-3">
       <header className="mb-4 flex items-center justify-between">
         <h3 className="text-sm font-semibold tracking-wide text-[var(--color-text)] uppercase">
           Action Plan

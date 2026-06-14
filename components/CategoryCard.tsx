@@ -16,8 +16,8 @@ export function CategoryCard({ category, findings, wide }: CategoryCardProps) {
 
   return (
     <section
-      className={`rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 ${
-        wide ? "md:col-span-2" : ""
+      className={`glass-card card-rise p-5 ${
+        wide ? "md:col-span-2 xl:col-span-3" : ""
       }`}
     >
       <header className="mb-3 flex items-center justify-between">

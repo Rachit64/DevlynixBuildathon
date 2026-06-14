@@ -16,14 +16,24 @@ Browser (app/page.tsx)
        ├─ detectTarget() ................... lib/detectTarget.ts   (url vs repo)
        ├─ runScan() spawns Python .......... lib/scanRunner.ts
        │     └─ scanners/main.py --type <url|repo> --target <t>
-       │           url  → header_scanner.py + xss_scanner.py
+       │           url  → header_scanner.py + xss_scanner.py + tls_scanner.py
        │           repo → dep_scanner.py → osv.py (OSV.dev)
        │     ↳ prints ScannerOutput JSON on stdout
        └─ computeRisk() .................... lib/riskScore.ts → ScanResult
-  └─ renders BentoGrid → RiskScoreCard + CategoryCards
-        └─ RiskScoreCard hosts the 3D HEALTH TREE (components/tree/, R3F)
-             score → lib/treeHealth.ts (params) + lib/treeGeometry.ts (seeded skeleton)
+  └─ renders BentoGrid (client, owns filter state; 3-col bento at xl)
+        ├─ RiskScoreCard ................... 3D HEALTH TREE + clickable severity pills
+        │     score → lib/treeHealth.ts (params) + lib/treeGeometry.ts (seeded skeleton)
+        ├─ SeverityPieChart ................ Recharts donut of risk.counts (by severity)
+        ├─ ActionPlan ...................... prioritized remediation checklist
+        ├─ FilterBar ....................... category chips + clear
+        └─ CategoryCards → FindingRows ..... collapsible (grid-rows animation)
 ```
+
+The report is **interactive**: `BentoGrid` is a client component that owns the
+filter state. Severity pills (in `RiskScoreCard`) and category chips (in
+`FilterBar`) narrow which findings render; `FindingRow`s collapse/expand; the
+`ActionPlan` card ranks actionable findings into a fix-this-first checklist. All
+client-side & pure-derived — no scanner/API/contract/scoring changes.
 The Node↔Python contract is `lib/types.ts` ↔ the docstring atop `scanners/main.py`.
 **Change both together.**
 
@@ -37,6 +47,22 @@ blooming at high scores, bare & withered at low, transitioning gradually.
 - `components/tree/HealthTree.tsx` — R3F `<Canvas>`, lerps params toward the
   score each frame (smooth transitions). Imported with `next/dynamic`+`ssr:false`.
 - Pure-visual feature: no scanner/API/scoring/contract changes. See `tree_plan.md`.
+
+## Glassmorphism UI
+Full-screen, glass-card aesthetic layered over the charcoal/forest palette.
+- `.glass-card` (in `app/globals.css`) is the **single source of truth** for the
+  translucent card look (`--color-surface-glass` + `backdrop-filter` blur, hover
+  lifts the card and warms its border). Cards use `.glass-card card-rise p-*`
+  instead of the old `rounded-xl border bg-[var(--color-surface)]` literal.
+  `card-rise` is the fade+rise mount animation. All animations are gated behind
+  `@media (prefers-reduced-motion: reduce)`.
+- `body::before` paints the ambient forest radial backdrop the glass refracts.
+- Layout caps at `max-w-7xl`; `BentoGrid` is `md:grid-cols-2 xl:grid-cols-3`
+  (hero/plan/filter span full width via `md:col-span-2 xl:col-span-3`).
+- `SeverityPieChart.tsx` — Recharts (`recharts` ^3) donut of `risk.counts` by
+  severity; resolves `--color-sev-*` tokens via `getComputedStyle` on mount
+  (Recharts needs literal colors), with hardcoded hex fallbacks. Pure-derived,
+  no contract change. Empty (no findings) → calm "nothing to chart" state.
 
 ## Run it
 ```bash
@@ -70,13 +96,18 @@ never hardcode bright hex.
   `RiskScoreCard` is `"use client"`. To screenshot the tree in headless Chrome
   use `--headless=new --enable-unsafe-swiftshader` (plain `--headless`/
   `--use-gl=swiftshader` gives no WebGL context).
+- Recharts can't read CSS vars — `SeverityPieChart` resolves `--color-sev-*` via
+  `getComputedStyle` in a `useEffect` (client-only) with hex fallbacks for the
+  first paint. It's `"use client"`. Keep severity colors defined only in the
+  `@theme` tokens; the fallback hexes in the component must mirror them.
 
 ## Current status
-MVP + 3D health tree complete and verified end-to-end: URL + repo scans work
-through the API, build passes, the tree renders in the real card and varies
-correctly across scores (verified via headless-Chrome screenshots). Edge cases
-(invalid input, unreachable host, no manifest, no WebGL) degrade gracefully.
-See `plan.md` / `tree_plan.md` for task breakdowns.
+MVP + 3D health tree + glassmorphism UI complete and verified end-to-end: URL +
+repo scans work through the API, build passes, the report renders full-screen
+with glass cards (hover-elevate), animated buttons/pills, a Recharts severity
+donut, and the 3D tree coexisting (verified via headless-Chrome screenshots).
+Edge cases (invalid input, unreachable host, no manifest, no WebGL, no findings)
+degrade gracefully. See `plan.md` / `tree_plan.md` for task breakdowns.
 
 ---
 

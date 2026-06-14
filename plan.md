@@ -48,7 +48,7 @@ Severity colors (all muted, never neon):
 Browser (React/Bento UI)
    └── POST /api/scan { target }
          └── lib/scanRunner.ts  → spawn Python: scanners/main.py --target <t> --type <url|repo>
-                 ├── url  → header_scanner.py + xss_scanner.py + tls/cookie checks
+                 ├── url  → header_scanner.py + xss_scanner.py + tls_scanner.py
                  └── repo → dep_scanner.py → osv.py (OSV.dev batch query)
          └── lib/riskScore.ts aggregates findings → overall score + severity buckets
    └── renders RiskScoreCard + BentoGrid of FindingCards
@@ -93,8 +93,9 @@ dv/
 └── scanners/
     ├── requirements.txt         # requests
     ├── main.py                  # dispatcher / CLI entrypoint, prints JSON
-    ├── header_scanner.py        # security headers + cookie flags + TLS
+    ├── header_scanner.py        # security headers + cookie flags + transport
     ├── xss_scanner.py           # reflected-param probe with benign payloads
+    ├── tls_scanner.py           # TLS cert inspection (expiry/trust/host/proto)
     ├── dep_scanner.py           # parse package.json / requirements.txt
     └── osv.py                   # OSV.dev batch query client
 ```
@@ -103,10 +104,11 @@ dv/
 
 ## Scanner detail
 
-### URL scan (`header_scanner.py`, `xss_scanner.py`)
+### URL scan (`header_scanner.py`, `xss_scanner.py`, `tls_scanner.py`)
 - **Security headers**: presence/quality of CSP, HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy. Missing/weak → finding with severity.
-- **Transport/TLS**: HTTP→HTTPS redirect, HTTPS reachable, HSTS max-age sanity.
+- **Transport**: HTTP→HTTPS redirect, HTTPS reachable, HSTS max-age sanity.
 - **Cookies**: `Secure`, `HttpOnly`, `SameSite` flags on `Set-Cookie`.
+- **TLS certificate** (`tls_scanner.py`, `tls` category): one read-only handshake (stdlib `ssl`/`socket`, no deps) inspecting the leaf cert + negotiated protocol. Flags expiry (expired/≤14d/≤30d), trust failures (self-signed, untrusted chain), hostname mismatch, and obsolete protocols (TLSv1.1 and below). Healthy certs yield a reassuring info finding; unreachable/plain-HTTP hosts degrade to warnings.
 - **Basic XSS probe**: for URLs with query params, reflect a unique benign marker (e.g. `dvXSS<random>`) and detect unescaped reflection in the response body. **Non-destructive, GET-only, single host, hard request cap.** Clearly labeled "basic heuristic, not a full scan."
 
 ### GitHub repo scan (`dep_scanner.py`, `osv.py`)
@@ -165,3 +167,57 @@ dv/
   - Confirm UI: charcoal bg, forest-green accents, bento layout, **no neon**; loading + error states behave.
 - Edge cases: invalid input, unreachable host, repo with no manifests, OSV/GitHub rate-limit → graceful finding/empty states, never a crash.
 - Confirm `CLAUDE.md` + steering files exist and accurately describe the final structure.
+
+---
+
+## Interactive report + action plan (added)
+
+The report presentation layer is now interactive and prioritized. **All
+client-side and pure-derived** — no scanner, API, `lib/types.ts` contract, or
+`lib/riskScore.ts` scoring changes.
+
+- **Filters** — `BentoGrid.tsx` is now a client component owning the filter
+  state. Severity pills in `RiskScoreCard.tsx` and category chips in the new
+  `FilterBar.tsx` narrow which findings render; a "Clear filters" affordance
+  appears only when a filter is active, and an empty-state hint shows when no
+  finding matches.
+- **Collapsible findings** — `FindingRow.tsx` is now a client component; each
+  finding collapses to a one-line header (title + severity + chevron) and
+  expands via the CSS `grid-template-rows: 0fr→1fr` technique. Default expanded
+  for medium+ severities, collapsed for info/low.
+- **Action plan** — new `ActionPlan.tsx`: actionable findings (info excluded)
+  sorted critical→low via `sortBySeverity` into a numbered remediation
+  checklist, each with its `recommendation` (fallback to `description`). Shows an
+  "all clear" empty state at high scores.
+
+Verify: `npm run build` exits 0; clicking pills/chips filters findings; finding
+rows expand/collapse; the action plan ranks fixes and shows the all-clear state
+on a clean target.
+
+## Glassmorphism UI overhaul (added)
+
+Full-screen, premium glass aesthetic over the existing charcoal/forest palette.
+**Pure-presentation** — no scanner, API, `lib/types.ts` contract, or
+`lib/riskScore.ts` scoring changes.
+
+- **Full-screen layout** — `app/page.tsx` container widened `max-w-5xl` →
+  `max-w-7xl`; header is now a glass hero that wraps `ScanInput`. `BentoGrid` is
+  `md:grid-cols-2 xl:grid-cols-3` (hero/plan/filter span full width).
+- **Glass cards** — `.glass-card` utility in `app/globals.css` (translucent
+  `--color-surface-glass` + `backdrop-filter` blur + hover-elevate) replaces the
+  old `rounded-xl border bg-[var(--color-surface)]` literal across every card.
+  `card-rise` adds a fade+rise mount animation; `body::before` paints an ambient
+  forest radial backdrop. All motion gated behind `prefers-reduced-motion`.
+- **Animations** — Scan button (`ScanInput.tsx`) lifts/glows on hover, presses on
+  active, and shows a spinner while scanning; severity pills (`RiskScoreCard`) and
+  category chips (`FilterBar`) lift on hover.
+- **Pie chart** — new `SeverityPieChart.tsx`: Recharts (`recharts` ^3) donut of
+  `risk.counts` by severity, center total + legend, resolving `--color-sev-*`
+  tokens via `getComputedStyle` (hex fallbacks for first paint). Sits beside the
+  score card; calm empty state when there are no findings.
+
+Verify: `npm install` (adds `recharts`) + `npm run build` exit 0; report fills
+the wide container with a 3-col bento at `xl`; cards lift on hover; the donut
+shows the correct muted severity colors + counts; the 3D tree still renders.
+Verified end-to-end via headless-Chrome screenshots (URL scan, grade D, 8
+findings: high 2 / medium 1 / low 3 / info 2).

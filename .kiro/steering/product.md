@@ -17,14 +17,22 @@ repo they own — defensive, educational tooling.
 ## MVP scope (current)
 - **URL scan**: security headers (CSP, HSTS, X-Frame-Options, X-Content-Type-Options,
   Referrer-Policy, Permissions-Policy), HSTS strength, HTTP-vs-HTTPS transport,
-  cookie flags (Secure/HttpOnly/SameSite), and a basic reflected-XSS probe.
+  cookie flags (Secure/HttpOnly/SameSite), a basic reflected-XSS probe, and a
+  **TLS certificate inspection** (expiry windows, trust/self-signed, hostname
+  mismatch, obsolete protocol via a single read-only handshake).
 - **Repo scan**: parse `package.json` (npm) and `requirements.txt` (PyPI) from a
   public GitHub repo, look up dependencies against **OSV.dev**, flag known vulns
   and unpinned versions.
 - **Risk classification**: weighted severity score → 0–100 + letter grade A–F.
+- **Interactive report**: clickable severity pills + category chips filter the
+  findings; each finding collapses to a one-line summary and expands on click.
+- **Action plan**: a prioritized remediation checklist — actionable findings
+  (info excluded) ranked critical→low into a numbered "fix-this-first" list.
 - **3D health tree**: a procedural tree in the score card that is lush, green,
   and blooming at high scores and sparse, withered, and bare at low scores —
   transitioning gradually with the score. Emotional, at-a-glance health signal.
+- **Severity donut**: a Recharts pie/donut breaking the findings down by
+  severity (center total + legend), beside the score card.
 
 ## Out of scope (for now)
 - Authenticated scans, crawling/spidering, lockfile transitive resolution,
@@ -37,7 +45,12 @@ authorized to test.
 
 ## Global UI/UX mandate — "Silent Coder" aesthetic
 - Deep **charcoal** backgrounds, subtle **forest-green** highlights.
-- Clean, modern **Bento-grid** layout.
+- Clean, modern **full-screen Bento-grid** layout (caps at `max-w-7xl`, 3 columns
+  at `xl`).
+- **Glassmorphism**: translucent `.glass-card` surfaces with a backdrop blur over
+  an ambient forest-radial backdrop; cards lift on hover; buttons and filter pills
+  animate (all motion disabled under `prefers-reduced-motion`). Tuned muted so the
+  glass never reads as neon.
 - **No neon, no hyper-bright colors.** Severity colors are muted. The 3D tree
   obeys this too: muted forest greens, soft blush blooms (not hot pink),
   withered browns from the severity palette.

@@ -10,6 +10,13 @@
 - **OSV.dev** API for dependency vulnerabilities (free, no API key).
 - **React Three Fiber** (`@react-three/fiber`, `@react-three/drei`, `three`) for
   the 3D health tree. Client-only — loaded via `next/dynamic` `ssr:false`.
+- **Recharts v3** for the severity-breakdown donut (`SeverityPieChart`). Client
+  component; resolves `--color-sev-*` tokens via `getComputedStyle` (Recharts
+  needs literal colors, not CSS vars), with hex fallbacks for first paint.
+- **Glassmorphism**: the `.glass-card` utility + ambient `body::before` backdrop
+  live in `app/globals.css`; cards are translucent w/ `backdrop-filter` blur and
+  hover-elevate. Layout is full-screen (`max-w-7xl`, 3-col bento at `xl`). All
+  motion gated behind `prefers-reduced-motion`.
 
 ## Node ↔ Python contract
 - Node spawns `scanners/main.py --type <url|repo> --target <target>` from the
@@ -46,7 +53,7 @@ npm run build    # production build / typecheck gate
 - Risk score: `critical=10, high=6, medium=3, low=1, info=0`; penalty mapped onto
   a diminishing curve `100 * (1 - penalty/(penalty+12))` → 0–100; grades
   A≥90 B≥75 C≥60 D≥40 else F. (`lib/riskScore.ts`)
-- Each `Finding` carries `category` ∈ {headers, dependencies, xss, transport}
+- Each `Finding` carries `category` ∈ {headers, dependencies, xss, transport, tls}
   and `severity`. New checks must set both.
 - UI colors come ONLY from `globals.css` `@theme` tokens (charcoal/forest/muted
   severity). No neon, no inline bright hex. The 3D tree mirrors these tokens as
