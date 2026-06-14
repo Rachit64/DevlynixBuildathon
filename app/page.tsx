@@ -34,8 +34,18 @@ export default function Home() {
     }
   }
 
+  // Open the cinematic attack-simulation view in a new tab. Kept synchronous so
+  // window.open retains the click's user-gesture trust (no popup block).
+  function handleSimulate(target: string) {
+    window.open(
+      `/simulate?target=${encodeURIComponent(target)}`,
+      "_blank",
+      "noopener,noreferrer",
+    );
+  }
+
   return (
-    <main className="mx-auto min-h-screen w-full max-w-7xl px-5 py-12 sm:px-8 sm:py-16">
+    <main className="relative z-10 mx-auto min-h-screen w-full max-w-7xl px-5 py-12 sm:px-8 sm:py-16">
       <header className="card-rise glass-card mb-10 p-6 sm:p-8">
         <div className="flex items-center gap-2.5">
           <span
@@ -49,7 +59,7 @@ export default function Home() {
         </div>
 
         <div className="mt-6">
-          <ScanInput onScan={handleScan} loading={loading} />
+          <ScanInput onScan={handleScan} onSimulate={handleSimulate} loading={loading} />
         </div>
       </header>
 
