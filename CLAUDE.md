@@ -109,6 +109,7 @@ since WebGL can't read CSS vars — keep them in sync if you retheme).
   `getComputedStyle` in a `useEffect` (client-only) with hex fallbacks for the
   first paint. It's `"use client"`. Keep severity colors defined only in the
   `@theme` tokens; the fallback hexes in the component must mirror them.
+- **Vercel deployment**: The build process runs `pip3 install --target scanners -r scanners/requirements.txt` to install dependencies in the `scanners` directory. `next.config.ts` uses `outputFileTracingIncludes` to ensure this directory is packaged for the serverless route handlers. Do not check target-installed libraries (e.g. `requests`) into Git; they are generated during the Vercel build phase.
 
 ## Current status
 MVP + 3D health tree + light Organic-Biophilic glass UI complete and verified

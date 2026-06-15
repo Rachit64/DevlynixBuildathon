@@ -1,7 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* Keep the config lean; scanning happens in Node API routes that spawn Python. */
+  outputFileTracingIncludes: {
+    "/api/scan": ["scanners/**/*"],
+    "/api/simulate": ["scanners/**/*"],
+  },
 };
 
 export default nextConfig;

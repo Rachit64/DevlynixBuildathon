@@ -32,6 +32,9 @@
 - Virtualenv lives at `scanners/.venv`. `lib/scanRunner.ts` prefers
   `scanners/.venv/bin/python`, falling back to `$PYTHON_BIN` or `python3`.
 - Optional `GITHUB_TOKEN` env var raises the GitHub API rate limit for repo scans.
+- **Vercel Serverless Function Support**:
+  - The build script runs `pip3 install --target scanners -r scanners/requirements.txt` to install dependencies directly into the `scanners/` directory so they are packaged into the serverless function bundle.
+  - `next.config.ts` includes `outputFileTracingIncludes` to ensure the dynamically-invoked `scanners/` folder is bundled by Next.js trace optimizer for `/api/scan` and `/api/simulate` routes.
 
 ## Commands
 ```bash

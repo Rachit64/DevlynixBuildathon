@@ -254,3 +254,11 @@ leftover charcoal); amber Scan CTA; cards lift + stagger in; the 3D tree reads
 beautifully on white and still withers/blooms with the score. Verified via
 headless-Chrome screenshots (URL scan, grade D / 40, withered amber tree on a
 white card).
+
+## Vercel Deployment Support (added)
+
+Configured the application to support seamless deployment to Vercel Serverless Functions:
+- **Build Step Hook**: Modified `package.json` to install Python dependencies directly to the `scanners/` directory target during the Vercel build step: `pip3 install --target scanners -r scanners/requirements.txt`.
+- **Next.js Output File Tracing**: Configured `outputFileTracingIncludes` in `next.config.ts` to explicitly bundle the `scanners/` folder (including the Python scripts and target-installed packages) for both the `/api/scan` and `/api/simulate` serverless endpoints.
+- **Verification**: `npm run build` runs successfully, executing the dependency target installation and validating the Next.js bundle tracing.
+
