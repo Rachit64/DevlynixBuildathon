@@ -14,18 +14,6 @@
 .venv/
 __pycache__/
 *.pyc
-scanners/bin/
-scanners/certifi/
-scanners/certifi-*.dist-info/
-scanners/charset_normalizer/
-scanners/charset_normalizer-*.dist-info/
-scanners/idna/
-scanners/idna-*.dist-info/
-scanners/requests/
-scanners/requests-*.dist-info/
-scanners/urllib3/
-scanners/urllib3-*.dist-info/
-scanners/*.so
 
 
 # env
@@ -36,6 +24,7 @@ scanners/*.so
 .DS_Store
 *.pem
 npm-debug.log*
+.claude/
 
 # typescript
 next-env.d.ts

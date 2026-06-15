@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "pip3 install --target scanners -r scanners/requirements.txt && next build",
+    "build": "next build",
     "start": "next start",
     "lint": "next lint"
   },
