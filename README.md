@@ -39,8 +39,8 @@ tree and Recharts renders the severity donut. No API keys required.
 
 ```bash
 # 1. Python scanners
-python3 -m venv scanners/.venv
-scanners/.venv/bin/pip install -r scanners/requirements.txt
+python3 -m venv .venv
+.venv/bin/pip install -r scanners/requirements.txt
 
 # 2. Web app
 npm install
@@ -52,8 +52,8 @@ Optional: export `GITHUB_TOKEN` to raise GitHub API rate limits for repo scans.
 ## Run a scanner directly
 
 ```bash
-scanners/.venv/bin/python scanners/main.py --type url  --target https://example.com
-scanners/.venv/bin/python scanners/main.py --type repo --target https://github.com/lodash/lodash
+.venv/bin/python scanners/main.py --type url  --target https://example.com
+.venv/bin/python scanners/main.py --type repo --target https://github.com/lodash/lodash
 ```
 
 Each prints a single JSON document (the `ScannerOutput` contract in `lib/types.ts`).

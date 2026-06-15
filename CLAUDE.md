@@ -71,12 +71,12 @@ palette (see Design mandate below).
 ## Run it
 ```bash
 # Python scanners (one-time)
-python3 -m venv scanners/.venv
-scanners/.venv/bin/pip install -r scanners/requirements.txt
+python3 -m venv .venv
+.venv/bin/pip install -r scanners/requirements.txt
 
 # standalone scanner sanity check (must print valid JSON)
-scanners/.venv/bin/python scanners/main.py --type url  --target https://example.com
-scanners/.venv/bin/python scanners/main.py --type repo --target https://github.com/owner/repo
+.venv/bin/python scanners/main.py --type url  --target https://example.com
+.venv/bin/python scanners/main.py --type repo --target https://github.com/owner/repo
 
 # web app
 npm install

@@ -11,7 +11,7 @@
 /build
 
 # python
-scanners/.venv/
+.venv/
 __pycache__/
 *.pyc
 scanners/bin/

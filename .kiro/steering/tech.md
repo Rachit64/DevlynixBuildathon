@@ -29,8 +29,8 @@
   produce `ScanResult`, the payload returned by `POST /api/scan`.
 
 ## Python environment
-- Virtualenv lives at `scanners/.venv`. `lib/scanRunner.ts` prefers
-  `scanners/.venv/bin/python`, falling back to `$PYTHON_BIN` or `python3`.
+- Virtualenv lives at `.venv`. `lib/scanRunner.ts` prefers
+  `.venv/bin/python`, falling back to `$PYTHON_BIN` or `python3`.
 - Optional `GITHUB_TOKEN` env var raises the GitHub API rate limit for repo scans.
 - **Vercel Serverless Function Support**:
   - The build script runs `pip3 install --target scanners -r scanners/requirements.txt` to install dependencies directly into the `scanners/` directory so they are packaged into the serverless function bundle.
@@ -39,12 +39,12 @@
 ## Commands
 ```bash
 # one-time Python setup
-python3 -m venv scanners/.venv
-scanners/.venv/bin/pip install -r scanners/requirements.txt
+python3 -m venv .venv
+.venv/bin/pip install -r scanners/requirements.txt
 
 # run a scanner standalone (prints JSON)
-scanners/.venv/bin/python scanners/main.py --type url  --target https://example.com
-scanners/.venv/bin/python scanners/main.py --type repo --target https://github.com/owner/repo
+.venv/bin/python scanners/main.py --type url  --target https://example.com
+.venv/bin/python scanners/main.py --type repo --target https://github.com/owner/repo
 
 # web app
 npm install

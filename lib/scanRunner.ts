@@ -21,7 +21,7 @@ const SIMULATE_TIMEOUT_MS = 30_000;
 
 /** Prefer the project venv's Python; fall back to system python3. */
 function resolvePython(): string {
-  const venvPython = path.join(SCANNERS_DIR, ".venv", "bin", "python");
+  const venvPython = path.join(process.cwd(), ".venv", "bin", "python");
   if (fs.existsSync(venvPython)) return venvPython;
   return process.env.PYTHON_BIN || "python3";
 }
