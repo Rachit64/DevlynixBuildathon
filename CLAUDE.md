@@ -14,11 +14,12 @@ per-category findings). Defensive, read-only, educational tooling.
 Browser (app/page.tsx)
   └─ POST /api/scan ........................ app/api/scan/route.ts
        ├─ detectTarget() ................... lib/detectTarget.ts   (url vs repo)
-       ├─ runScan() spawns Python .......... lib/scanRunner.ts
-       │     └─ scanners/main.py --type <url|repo> --target <t>
-       │           url  → header_scanner.py + xss_scanner.py + tls_scanner.py
-       │           repo → dep_scanner.py → osv.py (OSV.dev)
-       │     ↳ prints ScannerOutput JSON on stdout
+       ├─ runScan() invokes TS modules ..... lib/scanRunner.ts
+       │     └─ lib/scanners/
+       │           ├─ headerScanner.ts  → headers, transport, cookie flags
+       │           ├─ xssScanner.ts     → reflected query param probes
+       │           ├─ tlsScanner.ts     → TLS/SSL handshake & cert parameters
+       │           └─ depScanner.ts     → github raw retrieval + OSV.dev batch API
        └─ computeRisk() .................... lib/riskScore.ts → ScanResult
   └─ renders BentoGrid (client, owns filter state; 3-col bento at xl)
         ├─ RiskScoreCard ................... 3D HEALTH TREE + clickable severity pills
@@ -33,9 +34,11 @@ The report is **interactive**: `BentoGrid` is a client component that owns the
 filter state. Severity pills (in `RiskScoreCard`) and category chips (in
 `FilterBar`) narrow which findings render; `FindingRow`s collapse/expand; the
 `ActionPlan` card ranks actionable findings into a fix-this-first checklist. All
-client-side & pure-derived — no scanner/API/contract/scoring changes.
-The Node↔Python contract is `lib/types.ts` ↔ the docstring atop `scanners/main.py`.
-**Change both together.**
+client-side & pure-derived.
+
+The TS scanners are located under `lib/scanners/` and execute natively inside the
+Node.js environment (no external binary or Python runtime needed), making the
+application fully serverless and compatible with platforms like Vercel.
 
 ## 3D health tree (components/tree/)
 A procedurally-generated tree inside `RiskScoreCard` visualizes the score: lush &
@@ -70,17 +73,9 @@ palette (see Design mandate below).
 
 ## Run it
 ```bash
-# Python scanners (one-time)
-python3 -m venv .venv
-.venv/bin/pip install -r scanners/requirements.txt
-
-# standalone scanner sanity check (must print valid JSON)
-.venv/bin/python scanners/main.py --type url  --target https://example.com
-.venv/bin/python scanners/main.py --type repo --target https://github.com/owner/repo
-
 # web app
 npm install
-npm run dev      # http://localhost:3000
+npm run dev      # open http://localhost:3000
 npm run build    # typecheck + production build gate
 ```
 Optional: set `GITHUB_TOKEN` to raise GitHub API rate limits for repo scans.
@@ -99,8 +94,6 @@ since WebGL can't read CSS vars — keep them in sync if you retheme).
 - `tailwindcss` and `@tailwindcss/postcss` must be the **same version** (4.3.1).
   A mismatch fails the build with `Missing field negated on ScannerOptions.sources`.
 - `TargetType` is exported from `lib/detectTarget.ts`, not `lib/types.ts`.
-- Scanners must keep **stdout = clean JSON**; everything else goes to stderr.
-  Network/parse errors become `warnings`, never exceptions to stdout.
 - R3F is client-only — `HealthTree` MUST be `next/dynamic` with `ssr:false`, and
   `RiskScoreCard` is `"use client"`. To screenshot the tree in headless Chrome
   use `--headless=new --enable-unsafe-swiftshader` (plain `--headless`/
@@ -109,15 +102,15 @@ since WebGL can't read CSS vars — keep them in sync if you retheme).
   `getComputedStyle` in a `useEffect` (client-only) with hex fallbacks for the
   first paint. It's `"use client"`. Keep severity colors defined only in the
   `@theme` tokens; the fallback hexes in the component must mirror them.
-- **Vercel deployment**: The build process runs `pip3 install --target scanners -r scanners/requirements.txt` to install dependencies in the `scanners` directory. `next.config.ts` uses `outputFileTracingIncludes` to ensure this directory is packaged for the serverless route handlers. Do not check target-installed libraries (e.g. `requests`) into Git; they are generated during the Vercel build phase.
+- **Vercel deployment**: The application runs fully natively in Node.js. All python setup
+  and tracing files configurations are removed.
 
 ## Current status
 MVP + 3D health tree + light Organic-Biophilic glass UI complete and verified
 end-to-end: URL + repo scans work through the API, build passes, the report
 renders full-screen on the light green theme with frosted glass cards
 (hover-elevate, staggered bloom-in), an amber Scan CTA, animated pills/chips, a
-Recharts severity donut, and the 3D tree relit to read on white (verified via
-headless-Chrome screenshots). Edge cases (invalid input, unreachable host, no
+Recharts severity donut, and the 3D tree relit to read on white. Edge cases (invalid input, unreachable host, no
 manifest, no WebGL, no findings) degrade gracefully. See `plan.md` /
 `tree_plan.md` for task breakdowns.
 

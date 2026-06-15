@@ -262,3 +262,13 @@ Configured the application to support seamless deployment to Vercel Serverless F
 - **Next.js Output File Tracing**: Configured `outputFileTracingIncludes` in `next.config.ts` to explicitly bundle the `scanners/` folder (including the Python scripts and target-installed packages) for both the `/api/scan` and `/api/simulate` serverless endpoints.
 - **Verification**: `npm run build` runs successfully, executing the dependency target installation and validating the Next.js bundle tracing.
 
+## Native TypeScript Migration (added)
+
+To resolve Vercel runtime constraints (`spawn python3 ENOENT` due to lack of a Python interpreter in the Node.js runtime container), we migrated the entire scanner and attack prober codebase from Python to native Node.js/TypeScript:
+- **Header & Cookie Probing**: Ported to native HTTP requests utilizing global `fetch` and reading `Set-Cookie` configurations via `getSetCookie()`.
+- **Benign XSS Surface Probes**: Implemented query parameter injection checks using the native `URL` API.
+- **TLS Handshake Verification**: Connects over TLS using the native `tls` module, allowing handshakes to complete on verification failure (`rejectUnauthorized: false`), and manually audits `socket.authorizationError` alongside the certificate properties (`valid_to`, `issuer`, `subject`, `protocol`, `cipher`).
+- **Dependency Scan & OSV.devbatch client**: Fetches package files from GitHub API/raw services and batch-queries OSV.dev natively.
+- **Verification**: Built and validated the compilation using Next.js 16 (Turbopack) successfully. The application runs natively in Node.js, removing all Python dependencies and tracing hacks.
+
+

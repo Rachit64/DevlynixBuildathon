@@ -1,12 +1,13 @@
 # Tech Steering — Stack, Conventions, Commands
 
 ## Stack
-- **Next.js 15** (App Router) + **React 19** + **TypeScript 5.7** — single
-  full-stack app. API route handlers orchestrate scans.
+- **Next.js 16** (App Router) + **React 19** + **TypeScript 5.7** — single
+  full-stack app. API route handlers orchestrate scans natively.
 - **Tailwind CSS v4** (PostCSS plugin, `@theme` tokens in `app/globals.css`).
   `tailwindcss` and `@tailwindcss/postcss` MUST be the same version (4.3.1) —
   a mismatch breaks the build with a cryptic `Missing field negated` error.
-- **Python 3** scanners, spawned as subprocesses by Node. Only stdlib + `requests`.
+- **Native TypeScript Scanners**: Implemented in `lib/scanners/` using native Node.js
+  features (like the `tls` module for handshakes and global `fetch` for HTTP queries).
 - **OSV.dev** API for dependency vulnerabilities (free, no API key).
 - **React Three Fiber** (`@react-three/fiber`, `@react-three/drei`, `three`) for
   the 3D health tree. Client-only — loaded via `next/dynamic` `ssr:false`.
@@ -18,35 +19,16 @@
   hover-elevate. Layout is full-screen (`max-w-7xl`, 3-col bento at `xl`). All
   motion gated behind `prefers-reduced-motion`.
 
-## Node ↔ Python contract
-- Node spawns `scanners/main.py --type <url|repo> --target <target>` from the
-  `scanners/` cwd (see `lib/scanRunner.ts`).
-- Python prints **exactly one JSON object** (`ScannerOutput`) on **stdout**.
-  Diagnostics go to **stderr**. stdout must stay clean JSON.
-- The JSON shape is defined in `lib/types.ts` and mirrored in the docstring at
-  the top of `scanners/main.py`. **Change both together.**
-- Node enriches `ScannerOutput` with a computed `risk` (`lib/riskScore.ts`) to
+## Orchestration & Scanning
+- Node calls the scanning functions inside `lib/scanners/` from `lib/scanRunner.ts`.
+- `runScan()` triggers parallel checks (headers, XSS, TLS) for URLs, or OSV lookup for repositories.
+- `runSimulate()` executes the безопас prober suite on targets.
+- Node enriches the output with a computed `risk` (`lib/riskScore.ts`) to
   produce `ScanResult`, the payload returned by `POST /api/scan`.
-
-## Python environment
-- Virtualenv lives at `.venv`. `lib/scanRunner.ts` prefers
-  `.venv/bin/python`, falling back to `$PYTHON_BIN` or `python3`.
-- Optional `GITHUB_TOKEN` env var raises the GitHub API rate limit for repo scans.
-- **Vercel Serverless Function Support**:
-  - The build script runs `pip3 install --target scanners -r scanners/requirements.txt` to install dependencies directly into the `scanners/` directory so they are packaged into the serverless function bundle.
-  - `next.config.ts` includes `outputFileTracingIncludes` to ensure the dynamically-invoked `scanners/` folder is bundled by Next.js trace optimizer for `/api/scan` and `/api/simulate` routes.
 
 ## Commands
 ```bash
-# one-time Python setup
-python3 -m venv .venv
-.venv/bin/pip install -r scanners/requirements.txt
-
-# run a scanner standalone (prints JSON)
-.venv/bin/python scanners/main.py --type url  --target https://example.com
-.venv/bin/python scanners/main.py --type repo --target https://github.com/owner/repo
-
-# web app
+# web app setup & run
 npm install
 npm run dev      # http://localhost:3000
 npm run build    # production build / typecheck gate
@@ -67,10 +49,7 @@ npm run build    # production build / typecheck gate
   independent (`lib/treeGeometry.ts` + `lib/seed.ts`). To screenshot/verify in
   headless Chrome: `--headless=new --enable-unsafe-swiftshader` (plain
   `--headless` yields no WebGL context).
-- Scanners must never raise to stdout — network/parse failures become `warnings`
-  so a report is always produced.
 
 ## Verification
-See `.kiro/steering/structure.md` and the plan's verification section. Quick check:
-`npm run build` must exit 0; the two standalone scanner commands above must emit
-valid JSON; `POST /api/scan` returns a graded `ScanResult`.
+See `.kiro/steering/structure.md`. Quick check:
+`npm run build` must exit 0; `POST /api/scan` returns a graded `ScanResult`.

@@ -8,7 +8,7 @@ dv/
 ├── CLAUDE.md                    # agent context file — read this first in a new terminal
 ├── .kiro/steering/              # steering files (this directory)
 │   ├── product.md               # what & why, MVP scope, UX mandate
-│   ├── tech.md                  # stack, Node↔Python contract, commands, conventions
+│   ├── tech.md                  # stack, native TypeScript scanners, commands, conventions
 │   └── structure.md             # this file
 │
 ├── package.json                 # next/react/tailwind deps + scripts
@@ -43,30 +43,25 @@ dv/
 │       ├── TreeErrorBoundary.tsx# catches WebGL errors → shows fallback
 │       └── treeShared.ts        # AnimatedParams, damp(), bendPoint() helpers
 │
-├── lib/                         # Node-side logic + tree math (no React)
-│   ├── types.ts                 # Finding/ScannerOutput/ScanResult/Severity/Category + labels
-│   ├── detectTarget.ts          # classify input as url vs github repo; owns TargetType
-│   ├── riskScore.ts             # computeRisk() + sortBySeverity()
-│   ├── scanRunner.ts            # spawn python subprocess, timeout, parse JSON
-│   ├── seed.ts                  # hashStringToSeed + mulberry32 (deterministic tree seeding)
-│   ├── treeHealth.ts            # treeParamsForScore(score) → TreeParams (single source of truth)
-│   └── treeGeometry.ts          # buildTreeGeometry(target): seeded, health-independent skeleton
-│
-└── scanners/                    # Python scanning logic (stdlib + requests)
-    ├── requirements.txt         # requests
-    ├── main.py                  # CLI dispatcher; prints ScannerOutput JSON on stdout
-    ├── header_scanner.py        # security headers + transport + cookies (url)
-    ├── xss_scanner.py           # reflected-XSS probe (url)
-    ├── tls_scanner.py           # TLS cert inspection — expiry/trust/host/protocol (url)
-    ├── dep_scanner.py           # GitHub manifest fetch + parse (repo)
-    ├── osv.py                   # OSV.dev batch client
-    └── .venv/                   # local virtualenv (gitignored)
+└── lib/                         # Node-side logic + tree math (no React)
+    ├── types.ts                 # Finding/ScannerOutput/ScanResult/Severity/Category + labels
+    ├── detectTarget.ts          # classify input as url vs github repo; owns TargetType
+    ├── riskScore.ts             # computeRisk() + sortBySeverity()
+    ├── scanRunner.ts            # orchestrates scans using TS modules under lib/scanners/
+    ├── seed.ts                  # hashStringToSeed + mulberry32 (deterministic tree seeding)
+    ├── treeHealth.ts            # treeParamsForScore(score) → TreeParams (single source of truth)
+    ├── treeGeometry.ts          # buildTreeGeometry(target): seeded, health-independent skeleton
+    └── scanners/                # Native TypeScript scanning modules
+        ├── headerScanner.ts     # security headers + transport + cookies (url)
+        ├── xssScanner.ts        # reflected-XSS probe (url)
+        ├── tlsScanner.ts        # TLS cert inspection (url)
+        ├── depScanner.ts        # GitHub manifest fetch + parse + OSV.dev batch lookup (repo)
+        └── simulateScanner.ts   # Safe attack simulation probers (url)
 ```
 
 ## Ownership rules
-- **Scan logic** lives in `scanners/` (Python). Node never re-implements checks.
-- **Scoring & types** live in `lib/`. The JSON contract is `lib/types.ts` ↔
-  `scanners/main.py` docstring — edit both together.
+- **Scan logic** lives in `lib/scanners/` (TypeScript).
+- **Scoring & types** live in `lib/`. The JSON contract is defined in `lib/types.ts`.
 - **Styling tokens** live only in `app/globals.css`. Components reference
   `var(--color-*)`; they never define new bright colors.
 - **Glassmorphism / light theme**: the `.glass-card` class (frosted-white surface
@@ -77,7 +72,7 @@ dv/
   `glass-card card-rise p-*`; the amber `--color-accent` is reserved for the one
   primary CTA. Motion is disabled under `prefers-reduced-motion`. Severity pie
   data is `risk.counts` (pure-derived).
-- Adding a check = new finding(s) in a `scanners/*.py` module with a `category`
+- Adding a check = new finding(s) in a `lib/scanners/` module with a `category`
   and `severity`; the UI picks it up automatically via category filtering in
   `BentoGrid.tsx` (add the category to `URL_CATEGORIES`/`REPO_CATEGORIES` if new).
   It also flows into `ActionPlan` automatically (any non-`info` finding).
