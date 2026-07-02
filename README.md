@@ -1,3 +1,4 @@
+USE - https://client-psi-lemon-26.vercel.app
 # Silent Coder — Lightweight Vulnerability Scanner
 
 Paste a **URL** or a **GitHub repository link** and get a clean, risk-classified
@@ -45,23 +46,5 @@ python3 -m venv .venv
 # 2. Web app
 npm install
 npm run dev      # open http://localhost:3000
-```
 
-Optional: export `GITHUB_TOKEN` to raise GitHub API rate limits for repo scans.
 
-## Run a scanner directly
-
-```bash
-.venv/bin/python scanners/main.py --type url  --target https://example.com
-.venv/bin/python scanners/main.py --type repo --target https://github.com/lodash/lodash
-```
-
-Each prints a single JSON document (the `ScannerOutput` contract in `lib/types.ts`).
-
-## Project layout & internals
-See [`CLAUDE.md`](./CLAUDE.md) for an architecture overview and
-[`.kiro/steering/`](./.kiro/steering/) for product / tech / structure steering docs.
-
-## Safety
-All probes are read-only, non-destructive, GET-only, single-host, and rate-limited.
-Scan only targets you own or are authorized to test.
